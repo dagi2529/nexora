@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA | Admin Dashboard</title>
+<style>
+:root {
+  --navy:#101D32;
+  --panel:#192942;
+  --gold:#D2AF73;
+  --white:#fff;
+  --muted:#9DAABD;
+  --bg:#0B1526;
+  --green:#45C58A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--white);
+}
+.sidebar{
+  position:fixed;left:0;top:0;bottom:0;width:245px;
+  background:var(--navy);
+  border-right:1px solid #29374b;
+  padding:25px 18px;
+}
+.logo{
+  color:var(--gold);font-size:27px;font-weight:800;
+  letter-spacing:3px;padding:5px 12px 35px;
+}
+.menu-title{
+  color:#718096;font-size:11px;letter-spacing:2px;
+  margin:20px 12px 12px;
+}
+.nav{
+  display:block;padding:13px 14px;margin:5px 0;
+  border-radius:8px;color:#b9c4d3;text-decoration:none;
+  font-size:14px;
+}
+.nav.active,.nav:hover{
+  background:#263954;color:var(--gold);
+}
+.main{margin-left:245px;padding:30px}
+.topbar{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:15px;margin-bottom:30px;
+}
+h1{font-size:25px}
+.subtitle{color:var(--muted);font-size:13px;margin-top:7px}
+.admin{
+  background:var(--panel);padding:11px 16px;
+  border-radius:9px;color:var(--gold);font-size:13px;
+}
+.notice{
+  border:1px solid #8a7043;
+  background:#302b20;color:#e7c98e;
+  padding:13px 16px;border-radius:9px;
+  font-size:12px;margin-bottom:24px;line-height:1.6;
+}
+.grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:16px;margin-bottom:25px;
+}
+.card{
+  background:var(--panel);border:1px solid #293950;
+  border-radius:12px;padding:20px;
+}
+.card-label{color:var(--muted);font-size:12px}
+.card-value{font-size:27px;font-weight:bold;margin-top:14px}
+.gold{color:var(--gold)}
+.green{color:var(--green)}
+.section{
+  background:var(--panel);border:1px solid #293950;
+  border-radius:12px;padding:22px;margin-bottom:22px;
+}
+.section-head{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;margin-bottom:20px;
+}
+.section h2{font-size:17px}
+.tag{
+  color:var(--gold);font-size:11px;
+  background:#3a3428;padding:7px 10px;border-radius:20px;
+}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{
+  text-align:left;padding:15px 12px;
+  border-bottom:1px solid #304057;font-size:13px;
+}
+th{color:var(--muted);font-weight:normal}
+td{color:#e1e7ef}
+.status{
+  padding:6px 9px;border-radius:20px;
+  font-size:11px;background:#203c32;color:#7ee0ad;
+}
+.actions{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:15px;
+}
+.action{
+  background:#20334e;border:1px solid #354962;
+  border-radius:10px;padding:20px;
+}
+.action h3{font-size:14px;margin-bottom:8px;color:var(--gold)}
+.action p{font-size:12px;color:var(--muted);line-height:1.6}
+footer{
+  color:#718096;text-align:center;padding:25px;font-size:12px;
+}
+@media(max-width:1000px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+  .sidebar{position:relative;width:100%;height:auto;padding:15px}
+  .logo{padding:5px 8px 15px}
+  .menu-title{display:none}
+  .sidebar nav{display:flex;overflow-x:auto;gap:5px}
+  .nav{white-space:nowrap;padding:11px}
+  .main{margin-left:0;padding:20px 14px}
+  .topbar{align-items:flex-start}
+  .admin{font-size:11px}
+  .actions{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">NEXORA</div>
+  <div class="menu-title">MAIN MENU</div>
+  <nav>
+    <a class="nav active" href="admin.html">Dashboard</a>
+    <a class="nav" href="#games">Game Sessions</a>
+    <a class="nav" href="#tickets">Tickets</a>
+    <a class="nav" href="#cashiers">Cashiers</a>
+    <a class="nav" href="#reports">Financial Reports</a>
+    <a class="nav" href="index.html">Main Website</a>
+  </nav>
+  <div class="menu-title">SYSTEM</div>
+  <nav>
+    <a class="nav" href="#settings">Settings</a>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p class="subtitle">NEXORA system overview and management</p>
+    </div>
+    <div class="admin">ADMIN PANEL</div>
+  </div>
+
+  <div class="notice">
+    DEMO PREVIEW — These are sample figures for interface design.
+    Firebase is not connected. No real financial transactions are processed.
+  </div>
+
+  <section class="grid">
+    <div class="card">
+      <div class="card-label">Total Game Sessions</div>
+      <div class="card-value gold">24</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Registered Tickets</div>
+      <div class="card-value">1,280</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Total Collection</div>
+      <div class="card-value gold">64,000 ETB</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Active Cashiers</div>
+      <div class="card-value green">08</div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <div class="card-label">System Share (25%)</div>
+      <div class="card-value gold">16,000 ETB</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Winner Prize Pool (75%)</div>
+      <div class="card-value">48,000 ETB</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Total Payouts</div>
+      <div class="card-value">36,000 ETB</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Unpaid Prizes</div>
+      <div class="card-value gold">12,000 ETB</div>
+    </div>
+  </section>
+
+  <section class="section" id="games">
+    <div class="section-head">
+      <h2>Recent Game Sessions</h2>
+      <span class="tag">DEMO DATA</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Game ID</th>
+            <th>Tickets</th>
+            <th>Stake</th>
+            <th>Collection</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>GAME-001</td>
+            <td>40</td>
+            <td>50 ETB</td>
+            <td>2,000 ETB</td>
+            <td><span class="status">Completed</span></td>
+          </tr>
+          <tr>
+            <td>GAME-002</td>
+            <td>32</td>
+            <td>100 ETB</td>
+            <td>3,200 ETB</td>
+            <td><span class="status">Completed</span></td>
+          </tr>
+          <tr>
+            <td>GAME-003</td>
+            <td>25</td>
+            <td>50 ETB</td>
+            <td>1,250 ETB</td>
+            <td><span class="status">Completed</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="cashiers">
+    <div class="section-head">
+      <h2>Cashier Performance</h2>
+      <span class="tag">DEMO DATA</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Cashier</th>
+            <th>Tickets</th>
+            <th>Collection</th>
+            <th>Account</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Cashier 01</td>
+            <td>120</td>
+            <td>6,000 ETB</td>
+            <td><span class="status">Active</span></td>
+          </tr>
+          <tr>
+            <td>Cashier 02</td>
+            <td>95</td>
+            <td>4,750 ETB</td>
+            <td><span class="status">Active</span></td>
+          </tr>
+          <tr>
+            <td>Cashier 03</td>
+            <td>80</td>
+            <td>4,000 ETB</td>
+            <td><span class="status">Active</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="reports">
+    <div class="section-head">
+      <h2>Management Overview</h2>
+    </div>
+    <div class="actions">
+      <div class="action">
+        <h3>Game Management</h3>
+        <p>Create and monitor game sessions, review results and game history.</p>
+      </div>
+      <div class="action">
+        <h3>Cashier Management</h3>
+        <p>Manage cashier accounts and review each cashier's individual performance.</p>
+      </div>
+      <div class="action">
+        <h3>Financial Reports</h3>
+        <p>Review collections, system share, prize pools and verified payouts.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>NEXORA — NUMBER DRAW GAMING SYSTEM</footer>
+</main>
+
+</body>
+</html>
