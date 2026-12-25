@@ -9,10 +9,24 @@
 :root{--navy:#101D32;--panel:#192942;--gold:#D2AF73;--white:#fff;--muted:#9DAABD;--bg:#0B1526;--green:#45C58A;--red:#E47D7D}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:var(--bg);color:var(--white)}
-header{background:var(--navy);padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #304057}
+header{background:var(--navy);padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #304057;gap:12px}
 .logo{font-size:25px;font-weight:800;letter-spacing:3px;color:var(--gold)}
 .role{font-size:12px;color:var(--gold);background:#263954;padding:10px 15px;border-radius:8px}
 main{max-width:1150px;margin:auto;padding:30px 20px}
+.hidden{display:none!important}
+.login-wrap{max-width:420px;margin:70px auto;background:var(--panel);border:1px solid #304057;border-radius:14px;padding:28px}
+.login-wrap h1{text-align:center;color:var(--gold);margin-bottom:10px}
+.login-wrap p{text-align:center;color:var(--muted);font-size:13px;margin-bottom:25px}
+.field{margin-bottom:16px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
+input{width:100%;padding:13px;background:#101D32;border:1px solid #40516A;border-radius:8px;color:white;font-size:14px;outline:none}
+input:focus{border-color:var(--gold)}
+button{cursor:pointer;border:0;border-radius:8px;padding:13px 20px;font-weight:bold}
+button:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:var(--gold);color:#101D32}
+.secondary{background:#263954;color:white}
+.login-btn{width:100%}
+.message{margin-top:15px;color:var(--red);font-size:13px;line-height:1.6;text-align:center;overflow-wrap:anywhere}
 .heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}
 h1{font-size:25px}
 .sub{color:var(--muted);font-size:13px;margin-top:7px}
@@ -24,46 +38,57 @@ h1{font-size:25px}
 .panel{margin-bottom:22px}
 .panel h2{font-size:17px;margin-bottom:18px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
-input{width:100%;padding:13px;background:#101D32;border:1px solid #40516A;border-radius:8px;color:white;font-size:14px;outline:none}
-input:focus{border-color:var(--gold)}
 .numbers{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin:18px 0}
-.num{aspect-ratio:1;background:#101D32;color:#c4cfdd;border:1px solid #40516A;border-radius:7px;cursor:pointer;font-size:13px}
+.num{aspect-ratio:1;background:#101D32;color:#c4cfdd;border:1px solid #40516A;border-radius:7px;cursor:pointer;font-size:13px;padding:5px}
 .num.selected{background:var(--gold);color:#101D32;font-weight:bold;border-color:var(--gold)}
-.num:disabled{opacity:.25;cursor:not-allowed}
 .selected-info{color:var(--gold);font-size:13px;margin-bottom:15px}
-button{cursor:pointer;border:0;border-radius:8px;padding:13px 20px;font-weight:bold}
-.primary{background:var(--gold);color:#101D32}
-.secondary{background:#263954;color:white}
-button:disabled{opacity:.4;cursor:not-allowed}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 .result{display:none;margin-top:18px;padding:16px;background:#203c32;border:1px solid #45C58A;border-radius:9px;line-height:1.8}
 .search-row{display:flex;gap:10px}
-.search-row input{flex:1}
+.search-row input{flex:1;min-width:0}
 .result-box{margin-top:15px;line-height:1.8;color:#d5deea}
 footer{text-align:center;color:#718096;padding:25px;font-size:12px}
-@media(max-width:650px){.stats{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.numbers{grid-template-columns:repeat(8,1fr)}.heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:650px){.stats{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.numbers{grid-template-columns:repeat(8,1fr)}.heading{align-items:flex-start;flex-direction:column}.login-wrap{margin:35px 15px}.search-row{flex-direction:column}}
 </style>
 </head>
 <body>
+
 <header>
   <div class="logo">NEXORA</div>
   <div class="role">CASHIER PANEL</div>
 </header>
 
-<main>
+<section id="loginScreen" class="login-wrap">
+  <h1>NEXORA</h1>
+  <p>Cashier Secure Login</p>
+  <form id="loginForm">
+    <div class="field">
+      <label>Email Address</label>
+      <input id="email" type="email" placeholder="Enter your email" required>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="password" type="password" placeholder="Enter your password" required>
+    </div>
+    <button class="primary login-btn" id="loginButton" type="submit">Sign In</button>
+    <div class="message" id="loginMessage"></div>
+  </form>
+</section>
+
+<main id="dashboard" class="hidden">
   <div class="heading">
     <div>
       <h1>Cashier Dashboard</h1>
       <p class="sub">Ticket registration and personal collection overview</p>
+      <p class="sub" id="cashierEmail"></p>
     </div>
-    <div class="role">DEMO ACCOUNT</div>
+    <button class="secondary" id="logoutButton">Logout</button>
   </div>
 
   <div class="notice">
-    DEMO PREVIEW — This page is not connected to Firebase.
-    Sample figures are not real financial records. Ticket registration below
-    is temporary and only stored in this browser.
+    CASHIER ACCOUNT VERIFIED.
+    Ticket registration and financial records are not yet connected to the live database.
+    Do not use this preview for real transactions.
   </div>
 
   <section class="stats">
@@ -73,7 +98,7 @@ footer{text-align:center;color:#718096;padding:25px;font-size:12px}
   </section>
 
   <section class="panel">
-    <h2>Register New Ticket</h2>
+    <h2>Register New Ticket (Preview)</h2>
     <div class="form-grid">
       <div class="field">
         <label>Player Name / Reference</label>
@@ -98,7 +123,7 @@ footer{text-align:center;color:#718096;padding:25px;font-size:12px}
   </section>
 
   <section class="panel">
-    <h2>Ticket Verification</h2>
+    <h2>Ticket Verification (Preview)</h2>
     <div class="search-row">
       <input id="ticketSearch" placeholder="Enter Ticket ID (e.g. DG-00001)">
       <button class="primary" id="searchBtn">Search</button>
@@ -109,11 +134,119 @@ footer{text-align:center;color:#718096;padding:25px;font-size:12px}
 
 <footer>NEXORA — NUMBER DRAW GAMING SYSTEM</footer>
 
-<script>
+<script type="module">
+const loginScreen=document.getElementById("loginScreen");
+const dashboard=document.getElementById("dashboard");
+const loginForm=document.getElementById("loginForm");
+const loginButton=document.getElementById("loginButton");
+const loginMessage=document.getElementById("loginMessage");
+
+let auth;
+let db;
+let signInWithEmailAndPassword;
+let signOut;
+let onAuthStateChanged;
+let doc;
+let getDoc;
+let checking=false;
+
+function showLogin(message=""){
+  dashboard.classList.add("hidden");
+  loginScreen.classList.remove("hidden");
+  loginMessage.textContent=message;
+}
+
+function showDashboard(user){
+  loginScreen.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+  document.getElementById("cashierEmail").textContent=user.email||"Cashier";
+}
+
+async function verifyCashier(user){
+  const userDoc=await getDoc(doc(db,"users",user.uid));
+
+  if(!userDoc.exists()||userDoc.data().role!=="cashier"){
+    await signOut(auth);
+    showLogin("Access denied. A valid Cashier account is required.");
+    return;
+  }
+
+  showDashboard(user);
+}
+
+try{
+  const firebase=await import("./firebase-config.js");
+  auth=firebase.auth;
+  db=firebase.db;
+
+  const authModule=await import(
+    "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js"
+  );
+
+  const firestoreModule=await import(
+    "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js"
+  );
+
+  signInWithEmailAndPassword=authModule.signInWithEmailAndPassword;
+  signOut=authModule.signOut;
+  onAuthStateChanged=authModule.onAuthStateChanged;
+  doc=firestoreModule.doc;
+  getDoc=firestoreModule.getDoc;
+
+  loginForm.addEventListener("submit",async(event)=>{
+    event.preventDefault();
+    loginButton.disabled=true;
+    loginButton.textContent="Signing in...";
+    loginMessage.textContent="";
+
+    try{
+      const email=document.getElementById("email").value.trim();
+      const password=document.getElementById("password").value;
+
+      const result=await signInWithEmailAndPassword(auth,email,password);
+      await verifyCashier(result.user);
+
+    }catch(error){
+      loginMessage.textContent=
+        "ERROR: "+(error.code||"")+" - "+error.message;
+    }finally{
+      loginButton.disabled=false;
+      loginButton.textContent="Sign In";
+    }
+  });
+
+  document.getElementById("logoutButton").addEventListener("click",async()=>{
+    await signOut(auth);
+    showLogin("You have signed out.");
+  });
+
+  onAuthStateChanged(auth,async(user)=>{
+    if(checking)return;
+    checking=true;
+
+    try{
+      if(!user){
+        showLogin();
+      }else{
+        await verifyCashier(user);
+      }
+    }catch(error){
+      showLogin("ERROR: "+(error.code||"")+" - "+error.message);
+    }finally{
+      checking=false;
+    }
+  });
+
+}catch(error){
+  showLogin("SYSTEM ERROR: "+error.message);
+}
+
+/* Temporary browser-only preview logic */
 const grid=document.getElementById("numberGrid");
 const selectedInfo=document.getElementById("selectedInfo");
 const result=document.getElementById("registrationResult");
 const searchResult=document.getElementById("searchResult");
+
 let selected=[];
 let tickets=[];
 let nextId=1;
@@ -123,6 +256,7 @@ for(let i=1;i<=80;i++){
   btn.className="num";
   btn.textContent=i;
   btn.type="button";
+
   btn.addEventListener("click",()=>{
     if(selected.includes(i)){
       selected=selected.filter(n=>n!==i);
@@ -131,6 +265,7 @@ for(let i=1;i<=80;i++){
     }
     updateSelection();
   });
+
   grid.appendChild(btn);
 }
 
@@ -139,6 +274,7 @@ function updateSelection(){
     const n=Number(btn.textContent);
     btn.classList.toggle("selected",selected.includes(n));
   });
+
   selectedInfo.textContent="Selected: "+selected.length+" / 3"+
     (selected.length===3?" — "+selected.join(", "):"");
 }
@@ -158,16 +294,19 @@ document.getElementById("registerBtn").onclick=()=>{
   if(selected.length!==3){alert("Select exactly three numbers.");return;}
 
   const combination=[...selected].sort((a,b)=>a-b).join("-");
+
   if(tickets.some(t=>t.combination===combination)){
-    alert("This exact number combination is already registered in this demo.");
+    alert("This exact combination is already registered in this preview.");
     return;
   }
 
   const id="DG-"+String(nextId++).padStart(5,"0");
   const ticket={
-    id,player,numbers:[...selected].sort((a,b)=>a-b),
+    id,player,
+    numbers:[...selected].sort((a,b)=>a-b),
     combination,stake,time:new Date().toISOString()
   };
+
   tickets.push(ticket);
 
   document.getElementById("ticketCount").textContent=tickets.length;
@@ -175,7 +314,7 @@ document.getElementById("registerBtn").onclick=()=>{
     tickets.reduce((sum,t)=>sum+t.stake,0).toLocaleString()+" ETB";
 
   result.style.display="block";
-  result.innerHTML="<strong>Ticket Registered (DEMO)</strong><br>"+
+  result.innerHTML="<strong>Preview Ticket Created</strong><br>"+
     "Ticket ID: "+id+"<br>"+
     "Player: "+escapeHTML(player)+"<br>"+
     "Numbers: "+ticket.numbers.join(", ")+"<br>"+
@@ -196,18 +335,22 @@ document.getElementById("searchBtn").onclick=()=>{
   const id=document.getElementById("ticketSearch").value.trim().toUpperCase();
   const ticket=tickets.find(t=>t.id===id);
 
-  if(!id){searchResult.textContent="Enter a Ticket ID.";return;}
-  if(!ticket){
-    searchResult.textContent="Ticket not found in this browser demo.";
+  if(!id){
+    searchResult.textContent="Enter a Ticket ID.";
     return;
   }
 
-  searchResult.innerHTML="<strong>Ticket Found (DEMO)</strong><br>"+
+  if(!ticket){
+    searchResult.textContent="Ticket not found in this browser preview.";
+    return;
+  }
+
+  searchResult.innerHTML="<strong>Preview Ticket Found</strong><br>"+
     "Ticket ID: "+ticket.id+"<br>"+
     "Player: "+escapeHTML(ticket.player)+"<br>"+
     "Numbers: "+ticket.numbers.join(", ")+"<br>"+
     "Stake: "+ticket.stake+" ETB<br>"+
-    "Game result: Not available — game engine not connected.";
+    "Game result: Not available.";
 };
 </script>
 </body>
