@@ -22,7 +22,7 @@ input:focus{border-color:var(--gold)}
 button{border:0;border-radius:8px;padding:13px 18px;cursor:pointer;font-weight:bold}
 .primary{width:100%;background:var(--gold);color:#101D32;margin-top:20px}
 button:disabled{opacity:.6;cursor:not-allowed}
-.message{font-size:13px;margin-top:15px;line-height:1.5;color:#ff9b9b}
+.message{font-size:13px;margin-top:15px;line-height:1.5;color:#ff9b9b;overflow-wrap:anywhere}
 #dashboard{min-height:100vh}
 .sidebar{position:fixed;left:0;top:0;bottom:0;width:245px;background:var(--navy);border-right:1px solid #29374b;padding:25px 18px}
 .brand{color:var(--gold);font-size:27px;font-weight:800;letter-spacing:3px;padding:5px 12px 35px}
@@ -150,8 +150,6 @@ footer{color:#718096;text-align:center;padding:25px;font-size:12px}
 </section>
 
 <script type="module">
-import { login, logout, watchAuth, getUserRole } from "./auth.js";
-
 const loginScreen = document.getElementById("loginScreen");
 const dashboard = document.getElementById("dashboard");
 const loginForm = document.getElementById("loginForm");
@@ -169,49 +167,71 @@ function showDashboard() {
   dashboard.classList.remove("hidden");
 }
 
-loginForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  loginButton.disabled = true;
-  loginButton.textContent = "Signing in...";
-  loginMessage.textContent = "";
+try {
+  const { auth, db } = await import("./firebase-config.js");
 
-  try {
-    await login(
-      document.getElementById("email").value.trim(),
-      document.getElementById("password").value
-    );
-  } catch (error) {
-    showLogin("Login failed. Check your email and password.");
-  } finally {
-    loginButton.disabled = false;
-    loginButton.textContent = "Sign In";
-  }
-});
+  const {
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } = await import("https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js");
 
-document.getElementById("logoutButton").addEventListener("click", async () => {
-  await logout();
-  showLogin();
-});
+  const { doc, getDoc } =
+    await import("https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js");
 
-watchAuth(async (user) => {
-  if (!user) {
-    showLogin();
-    return;
-  }
+  async function verifyAdmin(user) {
+    const userDoc = await getDoc(doc(db, "users", user.uid));
 
-  try {
-    const role = await getUserRole(user.uid);
-    if (role !== "admin") {
-      await logout();
-      showLogin("Access denied. Admin account required.");
+    if (!userDoc.exists() || userDoc.data().role !== "admin") {
+      await signOut(auth);
+      showLogin("Access denied: Admin role not found.");
       return;
     }
+
     showDashboard();
-  } catch (error) {
-    await logout();
-    showLogin("Admin role could not be verified. Contact the system administrator.");
   }
-});
+
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    loginButton.disabled = true;
+    loginButton.textContent = "Signing in...";
+    loginMessage.textContent = "";
+
+    try {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const result = await signInWithEmailAndPassword(auth, email, password);
+      await verifyAdmin(result.user);
+    } catch (error) {
+      loginMessage.textContent =
+        "ERROR: " + (error.code || "") + " - " + error.message;
+    } finally {
+      loginButton.disabled = false;
+      loginButton.textContent = "Sign In";
+    }
+  });
+
+  document.getElementById("logoutButton").addEventListener("click", async () => {
+    await signOut(auth);
+    showLogin();
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      showLogin();
+      return;
+    }
+
+    try {
+      await verifyAdmin(user);
+    } catch (error) {
+      showLogin("ERROR: " + error.message);
+    }
+  });
+
+} catch (error) {
+  showLogin("SYSTEM ERROR: " + error.message);
+}
 </script>
 </body>
 </html>
