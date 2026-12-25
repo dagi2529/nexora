@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA | Cashier</title>
+<style>
+:root{--navy:#101D32;--panel:#192942;--gold:#D2AF73;--white:#fff;--muted:#9DAABD;--bg:#0B1526;--green:#45C58A;--red:#E47D7D}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--white)}
+header{background:var(--navy);padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #304057}
+.logo{font-size:25px;font-weight:800;letter-spacing:3px;color:var(--gold)}
+.role{font-size:12px;color:var(--gold);background:#263954;padding:10px 15px;border-radius:8px}
+main{max-width:1150px;margin:auto;padding:30px 20px}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}
+h1{font-size:25px}
+.sub{color:var(--muted);font-size:13px;margin-top:7px}
+.notice{background:#302b20;color:#e7c98e;border:1px solid #8a7043;padding:13px;border-radius:9px;font-size:12px;line-height:1.6;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:24px}
+.card,.panel{background:var(--panel);border:1px solid #304057;border-radius:12px;padding:20px}
+.label{color:var(--muted);font-size:12px}
+.value{font-size:25px;font-weight:bold;margin-top:12px;color:var(--gold)}
+.panel{margin-bottom:22px}
+.panel h2{font-size:17px;margin-bottom:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
+input{width:100%;padding:13px;background:#101D32;border:1px solid #40516A;border-radius:8px;color:white;font-size:14px;outline:none}
+input:focus{border-color:var(--gold)}
+.numbers{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin:18px 0}
+.num{aspect-ratio:1;background:#101D32;color:#c4cfdd;border:1px solid #40516A;border-radius:7px;cursor:pointer;font-size:13px}
+.num.selected{background:var(--gold);color:#101D32;font-weight:bold;border-color:var(--gold)}
+.num:disabled{opacity:.25;cursor:not-allowed}
+.selected-info{color:var(--gold);font-size:13px;margin-bottom:15px}
+button{cursor:pointer;border:0;border-radius:8px;padding:13px 20px;font-weight:bold}
+.primary{background:var(--gold);color:#101D32}
+.secondary{background:#263954;color:white}
+button:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.result{display:none;margin-top:18px;padding:16px;background:#203c32;border:1px solid #45C58A;border-radius:9px;line-height:1.8}
+.search-row{display:flex;gap:10px}
+.search-row input{flex:1}
+.result-box{margin-top:15px;line-height:1.8;color:#d5deea}
+footer{text-align:center;color:#718096;padding:25px;font-size:12px}
+@media(max-width:650px){.stats{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.numbers{grid-template-columns:repeat(8,1fr)}.heading{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">NEXORA</div>
+  <div class="role">CASHIER PANEL</div>
+</header>
+
+<main>
+  <div class="heading">
+    <div>
+      <h1>Cashier Dashboard</h1>
+      <p class="sub">Ticket registration and personal collection overview</p>
+    </div>
+    <div class="role">DEMO ACCOUNT</div>
+  </div>
+
+  <div class="notice">
+    DEMO PREVIEW — This page is not connected to Firebase.
+    Sample figures are not real financial records. Ticket registration below
+    is temporary and only stored in this browser.
+  </div>
+
+  <section class="stats">
+    <div class="card"><div class="label">My Registered Tickets</div><div class="value" id="ticketCount">0</div></div>
+    <div class="card"><div class="label">My Total Collection</div><div class="value" id="collection">0 ETB</div></div>
+    <div class="card"><div class="label">My Current Game</div><div class="value" style="font-size:18px">Not Connected</div></div>
+  </section>
+
+  <section class="panel">
+    <h2>Register New Ticket</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label>Player Name / Reference</label>
+        <input id="player" placeholder="Enter player name">
+      </div>
+      <div class="field">
+        <label>Stake Per Ticket (ETB)</label>
+        <input id="stake" type="number" min="20" placeholder="Minimum 20 ETB">
+      </div>
+    </div>
+    <br>
+    <div class="field">
+      <label>Select Exactly Three Different Numbers (1–80)</label>
+      <div class="selected-info" id="selectedInfo">Selected: 0 / 3</div>
+      <div class="numbers" id="numberGrid"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="registerBtn">Register Ticket</button>
+      <button class="secondary" id="clearBtn">Clear Selection</button>
+    </div>
+    <div class="result" id="registrationResult"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Ticket Verification</h2>
+    <div class="search-row">
+      <input id="ticketSearch" placeholder="Enter Ticket ID (e.g. DG-00001)">
+      <button class="primary" id="searchBtn">Search</button>
+    </div>
+    <div class="result-box" id="searchResult"></div>
+  </section>
+</main>
+
+<footer>NEXORA — NUMBER DRAW GAMING SYSTEM</footer>
+
+<script>
+const grid=document.getElementById("numberGrid");
+const selectedInfo=document.getElementById("selectedInfo");
+const result=document.getElementById("registrationResult");
+const searchResult=document.getElementById("searchResult");
+let selected=[];
+let tickets=[];
+let nextId=1;
+
+for(let i=1;i<=80;i++){
+  const btn=document.createElement("button");
+  btn.className="num";
+  btn.textContent=i;
+  btn.type="button";
+  btn.addEventListener("click",()=>{
+    if(selected.includes(i)){
+      selected=selected.filter(n=>n!==i);
+    }else if(selected.length<3){
+      selected.push(i);
+    }
+    updateSelection();
+  });
+  grid.appendChild(btn);
+}
+
+function updateSelection(){
+  [...grid.children].forEach(btn=>{
+    const n=Number(btn.textContent);
+    btn.classList.toggle("selected",selected.includes(n));
+  });
+  selectedInfo.textContent="Selected: "+selected.length+" / 3"+
+    (selected.length===3?" — "+selected.join(", "):"");
+}
+
+document.getElementById("clearBtn").onclick=()=>{
+  selected=[];
+  updateSelection();
+  result.style.display="none";
+};
+
+document.getElementById("registerBtn").onclick=()=>{
+  const player=document.getElementById("player").value.trim();
+  const stake=Number(document.getElementById("stake").value);
+
+  if(!player){alert("Enter player name.");return;}
+  if(!Number.isFinite(stake)||stake<20){alert("Minimum stake is 20 ETB.");return;}
+  if(selected.length!==3){alert("Select exactly three numbers.");return;}
+
+  const combination=[...selected].sort((a,b)=>a-b).join("-");
+  if(tickets.some(t=>t.combination===combination)){
+    alert("This exact number combination is already registered in this demo.");
+    return;
+  }
+
+  const id="DG-"+String(nextId++).padStart(5,"0");
+  const ticket={
+    id,player,numbers:[...selected].sort((a,b)=>a-b),
+    combination,stake,time:new Date().toISOString()
+  };
+  tickets.push(ticket);
+
+  document.getElementById("ticketCount").textContent=tickets.length;
+  document.getElementById("collection").textContent=
+    tickets.reduce((sum,t)=>sum+t.stake,0).toLocaleString()+" ETB";
+
+  result.style.display="block";
+  result.innerHTML="<strong>Ticket Registered (DEMO)</strong><br>"+
+    "Ticket ID: "+id+"<br>"+
+    "Player: "+escapeHTML(player)+"<br>"+
+    "Numbers: "+ticket.numbers.join(", ")+"<br>"+
+    "Stake: "+stake+" ETB";
+
+  selected=[];
+  updateSelection();
+  document.getElementById("player").value="";
+};
+
+function escapeHTML(value){
+  return value.replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+document.getElementById("searchBtn").onclick=()=>{
+  const id=document.getElementById("ticketSearch").value.trim().toUpperCase();
+  const ticket=tickets.find(t=>t.id===id);
+
+  if(!id){searchResult.textContent="Enter a Ticket ID.";return;}
+  if(!ticket){
+    searchResult.textContent="Ticket not found in this browser demo.";
+    return;
+  }
+
+  searchResult.innerHTML="<strong>Ticket Found (DEMO)</strong><br>"+
+    "Ticket ID: "+ticket.id+"<br>"+
+    "Player: "+escapeHTML(ticket.player)+"<br>"+
+    "Numbers: "+ticket.numbers.join(", ")+"<br>"+
+    "Stake: "+ticket.stake+" ETB<br>"+
+    "Game result: Not available — game engine not connected.";
+};
+</script>
+</body>
+</html>
