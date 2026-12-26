@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,139 +20,84 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:var(--bg);color:var(--white)}
 header{
-  background:var(--navy);
-  padding:20px 6%;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-bottom:1px solid #304057;
+  background:var(--navy);padding:20px 6%;
+  display:flex;justify-content:space-between;
+  align-items:center;border-bottom:1px solid #304057;
   gap:12px;
 }
 .logo{font-size:25px;font-weight:800;letter-spacing:3px;color:var(--gold)}
 .role{font-size:12px;color:var(--gold);background:#263954;padding:10px 15px;border-radius:8px}
 main{max-width:1150px;margin:auto;padding:30px 20px}
 .hidden{display:none!important}
-
 .login-wrap{
-  max-width:420px;
-  margin:70px auto;
-  background:var(--panel);
-  border:1px solid #304057;
-  border-radius:14px;
-  padding:28px;
+  max-width:420px;margin:70px auto;background:var(--panel);
+  border:1px solid #304057;border-radius:14px;padding:28px;
 }
 .login-wrap h1{text-align:center;color:var(--gold);margin-bottom:10px}
 .login-wrap p{text-align:center;color:var(--muted);font-size:13px;margin-bottom:25px}
-
 .field{margin-bottom:16px}
 .field label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
-input{
-  width:100%;
-  padding:13px;
-  background:#101D32;
-  border:1px solid #40516A;
-  border-radius:8px;
-  color:white;
-  font-size:14px;
-  outline:none;
+input,select{
+  width:100%;padding:13px;background:#101D32;
+  border:1px solid #40516A;border-radius:8px;
+  color:white;font-size:14px;outline:none;
 }
-input:focus{border-color:var(--gold)}
-
+input:focus,select:focus{border-color:var(--gold)}
 button{cursor:pointer;border:0;border-radius:8px;padding:13px 20px;font-weight:bold}
 button:disabled{opacity:.4;cursor:not-allowed}
 .primary{background:var(--gold);color:#101D32}
 .secondary{background:#263954;color:white}
 .login-btn{width:100%}
-
 .message{margin-top:15px;color:var(--red);font-size:13px;line-height:1.6;text-align:center;overflow-wrap:anywhere}
-
 .heading{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  margin-bottom:25px;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;margin-bottom:25px;
 }
 h1{font-size:25px}
 .sub{color:var(--muted);font-size:13px;margin-top:7px}
-
 .notice{
-  background:#302b20;
-  color:#e7c98e;
-  border:1px solid #8a7043;
-  padding:13px;
-  border-radius:9px;
-  font-size:12px;
-  line-height:1.6;
-  margin-bottom:22px;
+  background:#302b20;color:#e7c98e;border:1px solid #8a7043;
+  padding:13px;border-radius:9px;font-size:12px;
+  line-height:1.6;margin-bottom:22px;
 }
-
-.stats{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:15px;
-  margin-bottom:24px;
-}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:24px}
 .card,.panel{
-  background:var(--panel);
-  border:1px solid #304057;
-  border-radius:12px;
-  padding:20px;
+  background:var(--panel);border:1px solid #304057;
+  border-radius:12px;padding:20px;
 }
 .label{color:var(--muted);font-size:12px}
 .value{font-size:25px;font-weight:bold;margin-top:12px;color:var(--gold)}
 .panel{margin-bottom:22px}
 .panel h2{font-size:17px;margin-bottom:18px}
-
-.form-grid{display:grid;grid-template-columns:1fr;gap:15px}
 .numbers{
-  display:grid;
-  grid-template-columns:repeat(10,1fr);
-  gap:7px;
-  margin:18px 0;
+  display:grid;grid-template-columns:repeat(10,1fr);
+  gap:7px;margin:18px 0;
 }
 .num{
-  aspect-ratio:1;
-  background:#101D32;
-  color:#c4cfdd;
-  border:1px solid #40516A;
-  border-radius:7px;
-  cursor:pointer;
-  font-size:13px;
-  padding:5px;
+  aspect-ratio:1;background:#101D32;color:#c4cfdd;
+  border:1px solid #40516A;border-radius:7px;
+  cursor:pointer;font-size:13px;padding:5px;
 }
-.num.selected{
-  background:var(--gold);
-  color:#101D32;
-  font-weight:bold;
-  border-color:var(--gold);
-}
+.num.selected{background:var(--gold);color:#101D32;font-weight:bold;border-color:var(--gold)}
 .selected-info{color:var(--gold);font-size:13px;margin-bottom:15px}
-
 .actions{display:flex;gap:10px;flex-wrap:wrap}
-
 .result{
-  display:none;
-  margin-top:18px;
-  padding:16px;
-  background:#203c32;
-  border:1px solid var(--green);
-  border-radius:9px;
-  line-height:1.8;
+  display:none;margin-top:18px;padding:16px;
+  background:#203c32;border:1px solid var(--green);
+  border-radius:9px;line-height:1.8;
 }
-.ticket-id{
-  font-size:25px;
-  font-weight:bold;
-  letter-spacing:2px;
-  color:var(--gold);
-  margin:8px 0;
-}
+.ticket-id{font-size:25px;font-weight:bold;letter-spacing:2px;color:var(--gold);margin:8px 0}
 .search-row{display:flex;gap:10px}
 .search-row input{flex:1;min-width:0}
 .result-box{margin-top:15px;line-height:1.8;color:#d5deea}
-
+.ticket-list{display:grid;gap:10px;margin-top:15px}
+.ticket-item{
+  background:#101D32;border:1px solid #40516A;
+  padding:13px;border-radius:8px;line-height:1.7;
+}
+.ticket-item strong{color:var(--gold)}
+.status{font-size:12px;color:var(--green);margin-top:8px}
 footer{text-align:center;color:#718096;padding:25px;font-size:12px}
-
 @media(max-width:650px){
   .stats{grid-template-columns:1fr}
   .numbers{grid-template-columns:repeat(8,1fr)}
@@ -178,12 +124,10 @@ footer{text-align:center;color:#718096;padding:25px;font-size:12px}
       <label>Email Address</label>
       <input id="email" type="email" placeholder="Enter your email" required>
     </div>
-
     <div class="field">
       <label>Password</label>
       <input id="password" type="password" placeholder="Enter your password" required>
     </div>
-
     <button class="primary login-btn" id="loginButton" type="submit">Sign In</button>
     <div class="message" id="loginMessage"></div>
   </form>
@@ -200,10 +144,8 @@ footer{text-align:center;color:#718096;padding:25px;font-size:12px}
     <button class="secondary" id="logoutButton">Logout</button>
   </div>
 
-  <div class="notice">
-    PREVIEW MODE — Ticket records are temporarily stored in this browser.
-    Firebase ticket database integration is the next development stage.
-    Do not use this preview for real transactions.
+  <div class="notice" id="systemNotice">
+    Connecting to NEXORA...
   </div>
 
   <section class="stats">
@@ -211,29 +153,30 @@ footer{text-align:center;color:#718096;padding:25px;font-size:12px}
       <div class="label">My Registered Tickets</div>
       <div class="value" id="ticketCount">0</div>
     </div>
-
     <div class="card">
       <div class="label">My Total Collection</div>
       <div class="value" id="collection">0 ETB</div>
     </div>
-
     <div class="card">
       <div class="label">My Current Game</div>
-      <div class="value" style="font-size:18px">Not Connected</div>
+      <div class="value" id="currentGame" style="font-size:18px">Loading...</div>
     </div>
   </section>
 
   <section class="panel">
     <h2>Register New Ticket</h2>
 
-    <div class="form-grid">
-      <div class="field">
-        <label>Stake Per Ticket (ETB)</label>
-        <input id="stake" type="number" min="20" step="1" placeholder="Minimum 20 ETB">
-      </div>
+    <div class="field">
+      <label>Active Game Session</label>
+      <select id="sessionSelect">
+        <option value="">Loading sessions...</option>
+      </select>
     </div>
 
-    <br>
+    <div class="field">
+      <label>Fixed Ticket Price</label>
+      <input id="stakeDisplay" value="No active session" readonly>
+    </div>
 
     <div class="field">
       <label>Select Exactly Three Different Numbers (1–80)</label>
@@ -242,7 +185,7 @@ footer{text-align:center;color:#718096;padding:25px;font-size:12px}
     </div>
 
     <div class="actions">
-      <button class="primary" id="registerBtn">Register Ticket</button>
+      <button class="primary" id="registerBtn" disabled>Register Ticket</button>
       <button class="secondary" id="clearBtn">Clear Selection</button>
     </div>
 
@@ -251,13 +194,18 @@ footer{text-align:center;color:#718096;padding:25px;font-size:12px}
 
   <section class="panel">
     <h2>Ticket Verification</h2>
-
     <div class="search-row">
       <input id="ticketSearch" placeholder="Enter Ticket ID (e.g. DG-0001)">
       <button class="primary" id="searchBtn">Search</button>
     </div>
-
     <div class="result-box" id="searchResult"></div>
+  </section>
+
+  <section class="panel">
+    <h2>My Recent Tickets</h2>
+    <div class="ticket-list" id="ticketList">
+      <p class="sub">Loading tickets...</p>
+    </div>
   </section>
 
 </main>
@@ -266,123 +214,62 @@ footer{text-align:center;color:#718096;padding:25px;font-size:12px}
 
 <script type="module">
 
-const loginScreen=document.getElementById("loginScreen");
-const dashboard=document.getElementById("dashboard");
-const loginForm=document.getElementById("loginForm");
-const loginButton=document.getElementById("loginButton");
-const loginMessage=document.getElementById("loginMessage");
+const $ = id => document.getElementById(id);
 
-let auth;
-let db;
-let signInWithEmailAndPassword;
-let signOut;
-let onAuthStateChanged;
-let doc;
-let getDoc;
-let checking=false;
+let auth, db, currentUser;
+let selected = [];
+let activeSessions = [];
+let selectedSession = null;
+let unsubscribeTickets = null;
+let unsubscribeSessions = null;
+let firestore = {};
+let busy = false;
 
 function showLogin(message=""){
-  dashboard.classList.add("hidden");
-  loginScreen.classList.remove("hidden");
-  loginMessage.textContent=message;
+  $("dashboard").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  $("loginMessage").textContent = message;
 }
 
 function showDashboard(user){
-  loginScreen.classList.add("hidden");
-  dashboard.classList.remove("hidden");
-  document.getElementById("cashierEmail").textContent=user.email||"Cashier";
+  $("loginScreen").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("cashierEmail").textContent = user.email || "Cashier";
 }
 
-async function verifyCashier(user){
-  const userDoc=await getDoc(doc(db,"users",user.uid));
-
-  if(!userDoc.exists()||userDoc.data().role!=="cashier"){
-    await signOut(auth);
-    showLogin("Access denied. Cashier account required.");
-    return;
-  }
-
-  showDashboard(user);
+function notice(message, error=false){
+  $("systemNotice").textContent = message;
+  $("systemNotice").style.background = error ? "#3b2428" : "#302b20";
+  $("systemNotice").style.color = error ? "#ffaaaa" : "#e7c98e";
 }
 
-try{
-  const firebase=await import("./firebase-config.js");
-  auth=firebase.auth;
-  db=firebase.db;
-
-  const authModule=await import(
-    "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js"
-  );
-
-  const firestoreModule=await import(
-    "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js"
-  );
-
-  signInWithEmailAndPassword=authModule.signInWithEmailAndPassword;
-  signOut=authModule.signOut;
-  onAuthStateChanged=authModule.onAuthStateChanged;
-  doc=firestoreModule.doc;
-  getDoc=firestoreModule.getDoc;
-
-  loginForm.addEventListener("submit",async(event)=>{
-    event.preventDefault();
-
-    loginButton.disabled=true;
-    loginButton.textContent="Signing in...";
-    loginMessage.textContent="";
-
-    try{
-      const email=document.getElementById("email").value.trim();
-      const password=document.getElementById("password").value;
-
-      const result=await signInWithEmailAndPassword(auth,email,password);
-      await verifyCashier(result.user);
-
-    }catch(error){
-      loginMessage.textContent=
-        "ERROR: "+(error.code||"")+" - "+error.message;
-    }finally{
-      loginButton.disabled=false;
-      loginButton.textContent="Sign In";
-    }
-  });
-
-  document.getElementById("logoutButton").addEventListener("click",async()=>{
-    await signOut(auth);
-    showLogin("You have signed out.");
-  });
-
-  onAuthStateChanged(auth,async(user)=>{
-    if(checking)return;
-    checking=true;
-
-    try{
-      if(!user){
-        showLogin();
-      }else{
-        await verifyCashier(user);
-      }
-    }catch(error){
-      showLogin("ERROR: "+(error.code||"")+" - "+error.message);
-    }finally{
-      checking=false;
-    }
-  });
-
-}catch(error){
-  showLogin("SYSTEM ERROR: "+error.message);
+function money(value){
+  return Number(value || 0).toLocaleString() + " ETB";
 }
 
-/* Temporary ticket preview */
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
 
-const grid=document.getElementById("numberGrid");
-const selectedInfo=document.getElementById("selectedInfo");
-const result=document.getElementById("registrationResult");
-const searchResult=document.getElementById("searchResult");
+function clearSelection(){
+  selected = [];
+  updateSelection();
+}
 
-let selected=[];
-let tickets=[];
-let nextId=1;
+function updateSelection(){
+  [...$("numberGrid").children].forEach(btn=>{
+    btn.classList.toggle("selected",selected.includes(Number(btn.textContent)));
+  });
+
+  $("selectedInfo").textContent =
+    "Selected: "+selected.length+" / 3"+
+    (selected.length===3 ? " — "+selected.join(", ") : "");
+
+  $("registerBtn").disabled =
+    selected.length !== 3 || !selectedSession || busy;
+}
 
 for(let i=1;i<=80;i++){
   const btn=document.createElement("button");
@@ -399,35 +286,173 @@ for(let i=1;i<=80;i++){
     updateSelection();
   });
 
-  grid.appendChild(btn);
+  $("numberGrid").appendChild(btn);
 }
 
-function updateSelection(){
-  [...grid.children].forEach(btn=>{
-    const n=Number(btn.textContent);
-    btn.classList.toggle("selected",selected.includes(n));
-  });
-
-  selectedInfo.textContent="Selected: "+selected.length+" / 3"+
-    (selected.length===3?" — "+selected.join(", "):"");
+function stopListeners(){
+  if(unsubscribeTickets) unsubscribeTickets();
+  if(unsubscribeSessions) unsubscribeSessions();
+  unsubscribeTickets=null;
+  unsubscribeSessions=null;
 }
 
-document.getElementById("clearBtn").onclick=()=>{
-  selected=[];
-  updateSelection();
-  result.style.display="none";
-};
+async function verifyCashier(user){
+  const userRef=firestore.doc(db,"users",user.uid);
+  const userSnapshot=await firestore.getDoc(userRef);
 
-document.getElementById("registerBtn").onclick=()=>{
-  const stake=Number(document.getElementById("stake").value);
-
-  if(!Number.isFinite(stake)||stake<20){
-    alert("Minimum stake is 20 ETB.");
+  if(!userSnapshot.exists() || userSnapshot.data().role!=="cashier"){
+    await firestore.signOut(auth);
+    showLogin("Access denied. Cashier account required.");
     return;
   }
 
-  if(!Number.isInteger(stake)){
-    alert("Stake must be a whole number.");
+  currentUser=user;
+  showDashboard(user);
+  startDataListeners();
+}
+
+function startDataListeners(){
+
+  stopListeners();
+
+  notice("Connected. Loading game sessions and your tickets.");
+
+  const sessionsQuery=firestore.query(
+    firestore.collection(db,"gameSessions"),
+    firestore.where("status","==","open")
+  );
+
+  unsubscribeSessions=firestore.onSnapshot(
+    sessionsQuery,
+    snapshot=>{
+      activeSessions=snapshot.docs.map(d=>({
+        id:d.id,
+        ...d.data()
+      }));
+
+      renderSessions();
+    },
+    error=>{
+      notice("Session loading error: "+error.message,true);
+    }
+  );
+
+  const ticketsQuery=firestore.query(
+    firestore.collection(db,"tickets"),
+    firestore.where("cashierUid","==",currentUser.uid)
+  );
+
+  unsubscribeTickets=firestore.onSnapshot(
+    ticketsQuery,
+    snapshot=>{
+      const tickets=snapshot.docs.map(d=>({
+        id:d.id,
+        ...d.data()
+      }));
+
+      renderTickets(tickets);
+    },
+    error=>{
+      notice("Ticket loading error: "+error.message,true);
+    }
+  );
+}
+
+function renderSessions(){
+  const select=$("sessionSelect");
+  const previous=select.value;
+
+  select.innerHTML="";
+
+  if(activeSessions.length===0){
+    select.add(new Option("No open game session",""));
+    selectedSession=null;
+    $("stakeDisplay").value="No active session";
+    $("currentGame").textContent="Not Available";
+    $("registerBtn").disabled=true;
+    notice("No open game session. Wait for Admin to open a game.");
+    return;
+  }
+
+  activeSessions.forEach(session=>{
+    const label=
+      (session.name || "Game Session")+
+      " — "+money(session.ticketPrice);
+
+    select.add(new Option(label,session.id));
+  });
+
+  const chosen=activeSessions.find(s=>s.id===previous) || activeSessions[0];
+  select.value=chosen.id;
+  chooseSession(chosen.id);
+}
+
+function chooseSession(sessionId){
+  selectedSession=activeSessions.find(s=>s.id===sessionId) || null;
+
+  if(!selectedSession){
+    $("stakeDisplay").value="No active session";
+    $("currentGame").textContent="Not Available";
+    $("registerBtn").disabled=true;
+    return;
+  }
+
+  $("stakeDisplay").value=money(selectedSession.ticketPrice);
+  $("currentGame").textContent=selectedSession.name || "Active Game";
+  updateSelection();
+}
+
+$("sessionSelect").addEventListener("change",e=>{
+  chooseSession(e.target.value);
+});
+
+function renderTickets(tickets){
+  $("ticketCount").textContent=tickets.length;
+
+  const total=tickets.reduce(
+    (sum,t)=>sum+Number(t.stake || 0),0
+  );
+
+  $("collection").textContent=money(total);
+
+  tickets.sort((a,b)=>{
+    const at=a.createdAt?.toMillis?.() || 0;
+    const bt=b.createdAt?.toMillis?.() || 0;
+    return bt-at;
+  });
+
+  const list=$("ticketList");
+  list.innerHTML="";
+
+  if(tickets.length===0){
+    list.innerHTML="<p class='sub'>No tickets registered yet.</p>";
+    return;
+  }
+
+  tickets.slice(0,30).forEach(ticket=>{
+    const item=document.createElement("div");
+    item.className="ticket-item";
+
+    const id=escapeHTML(ticket.ticketId || ticket.id);
+    const numbers=Array.isArray(ticket.numbers)
+      ? ticket.numbers.join(", ")
+      : "";
+
+    item.innerHTML=
+      "<strong>"+id+"</strong><br>"+
+      "Numbers: "+escapeHTML(numbers)+"<br>"+
+      "Stake: "+money(ticket.stake);
+
+    list.appendChild(item);
+  });
+}
+
+async function registerTicket(){
+
+  if(busy) return;
+
+  if(!selectedSession){
+    alert("No open game session.");
     return;
   }
 
@@ -436,74 +461,247 @@ document.getElementById("registerBtn").onclick=()=>{
     return;
   }
 
-  const numbers=[...selected].sort((a,b)=>a-b);
-  const combination=numbers.join("-");
+  busy=true;
+  $("registerBtn").disabled=true;
+  $("registerBtn").textContent="Registering...";
 
-  if(tickets.some(t=>t.combination===combination)){
-    alert("This exact combination is already registered in this preview.");
-    return;
+  try{
+
+    const numbers=[...selected].sort((a,b)=>a-b);
+    const combination=numbers.join("-");
+
+    const sessionId=selectedSession.id;
+    const stake=Number(selectedSession.ticketPrice);
+
+    if(!Number.isInteger(stake) || stake<20){
+      throw new Error("Invalid session ticket price.");
+    }
+
+    const counterRef=firestore.doc(db,"systemCounters","tickets");
+    const sessionRef=firestore.doc(db,"gameSessions",sessionId);
+
+    const combinationId=sessionId+"_"+combination;
+    const combinationRef=firestore.doc(
+      db,"ticketCombinations",combinationId
+    );
+
+    let createdTicketId="";
+
+    await firestore.runTransaction(db,async transaction=>{
+
+      const counterSnap=await transaction.get(counterRef);
+      const sessionSnap=await transaction.get(sessionRef);
+      const combinationSnap=await transaction.get(combinationRef);
+
+      if(!counterSnap.exists()){
+        throw new Error("Ticket counter is missing.");
+      }
+
+      if(!sessionSnap.exists() || sessionSnap.data().status!=="open"){
+        throw new Error("This game session is closed.");
+      }
+
+      if(Number(sessionSnap.data().ticketPrice)!==stake){
+        throw new Error("Session ticket price changed. Refresh and try again.");
+      }
+
+      if(combinationSnap.exists()){
+        throw new Error("This number combination is already registered in this game.");
+      }
+
+      const lastNumber=Number(counterSnap.data().lastNumber);
+
+      if(!Number.isInteger(lastNumber) || lastNumber<0 || lastNumber>=9999){
+        throw new Error("Ticket ID counter limit reached or invalid.");
+      }
+
+      const nextNumber=lastNumber+1;
+      createdTicketId="DG-"+String(nextNumber).padStart(4,"0");
+
+      const ticketRef=firestore.doc(db,"tickets",createdTicketId);
+
+      const ticketData={
+        ticketId:createdTicketId,
+        numbers:numbers,
+        combination:combination,
+        combinationId:combinationId,
+        stake:stake,
+        sessionId:sessionId,
+        cashierUid:currentUser.uid,
+        status:"registered",
+        createdAt:firestore.serverTimestamp()
+      };
+
+      const combinationData={
+        ticketId:createdTicketId,
+        sessionId:sessionId,
+        cashierUid:currentUser.uid,
+        createdAt:firestore.serverTimestamp()
+      };
+
+      transaction.update(counterRef,{
+        lastNumber:nextNumber
+      });
+
+      transaction.set(ticketRef,ticketData);
+      transaction.set(combinationRef,combinationData);
+    });
+
+    $("registrationResult").style.display="block";
+    $("registrationResult").innerHTML=
+      "<strong>Ticket Successfully Registered</strong>"+
+      "<div class='ticket-id'>"+escapeHTML(createdTicketId)+"</div>"+
+      "Numbers: "+numbers.join(", ")+"<br>"+
+      "Stake: "+money(stake)+"<br>"+
+      "Session: "+escapeHTML(selectedSession.name || "Game Session");
+
+    clearSelection();
+
+    notice("Ticket "+createdTicketId+" saved successfully in Firebase.");
+
+  }catch(error){
+
+    $("registrationResult").style.display="none";
+
+    notice("Registration failed: "+error.message,true);
+    alert("Ticket registration failed:\n"+error.message);
+
+  }finally{
+    busy=false;
+    $("registerBtn").textContent="Register Ticket";
+    updateSelection();
   }
+}
 
-  if(nextId>9999){
-    alert("Ticket ID limit reached.");
-    return;
-  }
+$("registerBtn").addEventListener("click",registerTicket);
 
-  const id="DG-"+String(nextId).padStart(4,"0");
+$("clearBtn").addEventListener("click",()=>{
+  clearSelection();
+  $("registrationResult").style.display="none";
+});
 
-  const ticket={
-    id,
-    numbers,
-    combination,
-    stake,
-    time:new Date().toISOString()
-  };
+async function searchTicket(){
 
-  tickets.push(ticket);
-  nextId++;
-
-  document.getElementById("ticketCount").textContent=tickets.length;
-
-  document.getElementById("collection").textContent=
-    tickets.reduce((sum,t)=>sum+t.stake,0).toLocaleString()+" ETB";
-
-  result.style.display="block";
-
-  result.innerHTML=
-    "<strong>Ticket Created — PREVIEW</strong>"+
-    "<div class='ticket-id'>"+id+"</div>"+
-    "Numbers: "+numbers.join(", ")+"<br>"+
-    "Stake: "+stake.toLocaleString()+" ETB";
-
-  selected=[];
-  updateSelection();
-  document.getElementById("stake").value="";
-};
-
-document.getElementById("searchBtn").onclick=()=>{
-  const id=document.getElementById("ticketSearch").value.trim().toUpperCase();
+  const id=$("ticketSearch").value.trim().toUpperCase();
 
   if(!/^DG-\d{4}$/.test(id)){
-    searchResult.textContent="Enter a valid Ticket ID (e.g. DG-0001).";
+    $("searchResult").textContent="Enter a valid Ticket ID (e.g. DG-0001).";
     return;
   }
 
-  const ticket=tickets.find(t=>t.id===id);
+  $("searchResult").textContent="Searching...";
 
-  if(!ticket){
-    searchResult.textContent="Ticket not found in this browser preview.";
-    return;
+  try{
+    const ticketRef=firestore.doc(db,"tickets",id);
+    const snapshot=await firestore.getDoc(ticketRef);
+
+    if(!snapshot.exists()){
+      $("searchResult").textContent="Ticket not found.";
+      return;
+    }
+
+    const ticket=snapshot.data();
+
+    if(ticket.cashierUid!==currentUser.uid){
+      $("searchResult").textContent="This ticket does not belong to your account.";
+      return;
+    }
+
+    $("searchResult").innerHTML=
+      "<strong>Ticket Found</strong><br>"+
+      "Ticket ID: "+escapeHTML(ticket.ticketId)+"<br>"+
+      "Numbers: "+escapeHTML(ticket.numbers.join(", "))+"<br>"+
+      "Stake: "+money(ticket.stake)+"<br>"+
+      "Status: "+escapeHTML(ticket.status || "registered")+"<br>"+
+      "Game result: Not available yet.";
+
+  }catch(error){
+    $("searchResult").textContent="Search error: "+error.message;
   }
+}
 
-  searchResult.innerHTML=
-    "<strong>Preview Ticket Found</strong><br>"+
-    "Ticket ID: "+ticket.id+"<br>"+
-    "Numbers: "+ticket.numbers.join(", ")+"<br>"+
-    "Stake: "+ticket.stake+" ETB<br>"+
-    "Game result: Not available.";
-};
+$("searchBtn").addEventListener("click",searchTicket);
+
+$("ticketSearch").addEventListener("keydown",e=>{
+  if(e.key==="Enter") searchTicket();
+});
+
+$("logoutButton").addEventListener("click",async()=>{
+  stopListeners();
+  currentUser=null;
+  await firestore.signOut(auth);
+  showLogin("You have signed out.");
+});
+
+$("loginForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  $("loginButton").disabled=true;
+  $("loginButton").textContent="Signing in...";
+  $("loginMessage").textContent="";
+
+  try{
+    const email=$("email").value.trim();
+    const password=$("password").value;
+
+    await firestore.signInWithEmailAndPassword(auth,email,password);
+
+  }catch(error){
+    $("loginMessage").textContent=
+      "ERROR: "+(error.code || "")+" - "+error.message;
+  }finally{
+    $("loginButton").disabled=false;
+    $("loginButton").textContent="Sign In";
+  }
+});
+
+try{
+
+  const firebase=await import("./firebase-config.js");
+  auth=firebase.auth;
+  db=firebase.db;
+
+  const authModule=await import(
+    "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js"
+  );
+
+  const fsModule=await import(
+    "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js"
+  );
+
+  firestore={
+    signInWithEmailAndPassword:authModule.signInWithEmailAndPassword,
+    signOut:authModule.signOut,
+    onAuthStateChanged:authModule.onAuthStateChanged,
+    doc:fsModule.doc,
+    getDoc:fsModule.getDoc,
+    collection:fsModule.collection,
+    query:fsModule.query,
+    where:fsModule.where,
+    onSnapshot:fsModule.onSnapshot,
+    runTransaction:fsModule.runTransaction,
+    serverTimestamp:fsModule.serverTimestamp
+  };
+
+  firestore.onAuthStateChanged(auth,async user=>{
+    if(!user){
+      stopListeners();
+      currentUser=null;
+      showLogin();
+      return;
+    }
+
+    try{
+      await verifyCashier(user);
+    }catch(error){
+      showLogin("ERROR: "+error.message);
+    }
+  });
+
+}catch(error){
+  showLogin("SYSTEM ERROR: "+error.message);
+}
 
 </script>
-
 </body>
 </html>
