@@ -5,215 +5,64 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NEXORA | Cashier</title>
-
 <style>
-:root{
-  --navy:#101D32;
-  --panel:#192942;
-  --gold:#D2AF73;
-  --white:#fff;
-  --muted:#9DAABD;
-  --bg:#0B1526;
-}
+:root{--navy:#101D32;--panel:#192942;--gold:#D2AF73;--white:#fff;--muted:#9DAABD;--bg:#0B1526}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--white);
-  font-family:Arial,sans-serif;
-}
-header{
-  background:var(--navy);
-  border-bottom:1px solid #34445b;
-  padding:16px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+header{background:var(--navy);border-bottom:1px solid #34445b;padding:16px;display:flex;justify-content:space-between;align-items:center}
 .brand{font-size:23px;font-weight:bold;color:var(--gold)}
 .subtitle{font-size:11px;color:var(--muted);letter-spacing:2px}
 main{max-width:850px;margin:auto;padding:16px}
-.panel{
-  background:var(--panel);
-  border:1px solid #34445b;
-  border-radius:12px;
-  padding:18px;
-  margin-bottom:16px;
-}
+.panel{background:var(--panel);border:1px solid #34445b;border-radius:12px;padding:18px;margin-bottom:16px}
 h2{font-size:18px;color:var(--gold);margin:0 0 15px}
-label{
-  display:block;
-  color:var(--muted);
-  font-size:13px;
-  margin:12px 0 7px;
-}
-input{
-  width:100%;
-  padding:13px;
-  background:var(--navy);
-  border:1px solid #45566e;
-  border-radius:8px;
-  color:white;
-  font-size:16px;
-}
-button{
-  border:0;
-  border-radius:8px;
-  padding:12px 16px;
-  font-weight:bold;
-  cursor:pointer;
-}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 7px}
+input,select{width:100%;padding:13px;background:var(--navy);border:1px solid #45566e;border-radius:8px;color:white;font-size:16px}
+button{border:0;border-radius:8px;padding:12px 16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
 .gold-btn{background:var(--gold);color:var(--navy)}
 .red-btn{background:#a83232;color:white}
+.blue-btn{background:#315b87;color:white}
 .hidden{display:none!important}
 .login-box{max-width:420px;margin:70px auto}
-.number-grid{
-  display:grid;
-  grid-template-columns:repeat(10,1fr);
-  gap:7px;
-  margin-top:14px;
-}
-.number{
-  background:var(--navy);
-  color:white;
-  border:1px solid #45566e;
-  padding:11px 0;
-  font-size:14px;
-  border-radius:7px;
-}
-.number.selected{
-  background:var(--gold);
-  color:var(--navy);
-  border-color:var(--gold);
-  font-weight:bold;
-}
-.selection-info{
-  color:var(--muted);
-  margin-top:13px;
-  font-size:14px;
-}
-.message{
-  padding:12px;
-  border-radius:8px;
-  margin-top:12px;
-  display:none;
-}
+.number-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin-top:14px}
+.number{background:var(--navy);color:white;border:1px solid #45566e;padding:11px 0;font-size:14px;border-radius:7px}
+.number.selected{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:bold}
+.selection-info{color:var(--muted);margin-top:13px;font-size:14px}
+.message{padding:12px;border-radius:8px;margin-top:12px;display:none}
 .error{background:#572525;color:#ffdada}
 .success{background:#16482f;color:#c9ffdc}
-.stats{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:10px;
-}
-.stat{
-  background:var(--navy);
-  padding:14px;
-  border-radius:9px;
-}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--navy);padding:14px;border-radius:9px}
 .stat small{color:var(--muted)}
-.stat strong{
-  display:block;
-  color:var(--gold);
-  font-size:21px;
-  margin-top:7px;
-}
-.ticket-result{
-  border:1px dashed var(--gold);
-  background:#fff;
-  color:#000;
-  border-radius:10px;
-  padding:20px;
-  margin-top:15px;
-}
-.ticket-result,
-.ticket-result *{
-  color:#000 !important;
-}
-.ticket-result .ticket-brand{
-  text-align:center;
-  font-size:24px;
-  font-weight:bold;
-}
-.ticket-result .ticket-subtitle{
-  text-align:center;
-  font-size:10px;
-  letter-spacing:2px;
-  margin-bottom:15px;
-}
-.ticket-result .ticket-id{
-  text-align:center;
-  font-size:22px;
-  font-weight:bold;
-  margin:15px 0;
-}
-.ticket-result .ticket-numbers{
-  display:flex;
-  justify-content:center;
-  gap:12px;
-  margin:18px 0;
-}
-.ticket-result .ticket-number{
-  width:48px;
-  height:48px;
-  border-radius:50%;
-  background:#fff;
-  border:1px solid #000;
-  color:#000 !important;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:20px;
-  font-weight:bold;
-}
-.ticket-result .ticket-detail{
-  border-top:1px solid #ddd;
-  padding-top:12px;
-  margin-top:12px;
-  font-size:14px;
-}
-.ticket-result .ticket-footer{
-  text-align:center;
-  font-size:11px;
-  margin-top:18px;
-}
-@media(max-width:600px){
-  main{padding:10px}
-  .panel{padding:13px}
-  .number-grid{gap:4px}
-  .number{padding:9px 0;font-size:12px}
-}
+.stat strong{display:block;color:var(--gold);font-size:21px;margin-top:7px}
+.session-card{background:var(--navy);border:1px solid #45566e;border-radius:9px;padding:14px;margin-top:12px}
+.session-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.session-status{font-size:12px;font-weight:bold;padding:6px 10px;border-radius:20px}
+.status-open{background:#16482f;color:#c9ffdc}
+.status-closed{background:#572525;color:#ffdada}
+.session-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.session-actions button{flex:1}
+.ticket-result{border:1px dashed var(--gold);background:#fff;color:#000;border-radius:10px;padding:20px;margin-top:15px}
+.ticket-result,.ticket-result *{color:#000!important}
+.ticket-result .ticket-brand{text-align:center;font-size:24px;font-weight:bold}
+.ticket-result .ticket-subtitle{text-align:center;font-size:10px;letter-spacing:2px;margin-bottom:15px}
+.ticket-result .ticket-id{text-align:center;font-size:22px;font-weight:bold;margin:15px 0}
+.ticket-result .ticket-numbers{display:flex;justify-content:center;gap:12px;margin:18px 0}
+.ticket-result .ticket-number{width:48px;height:48px;border-radius:50%;background:#fff;border:1px solid #000;color:#000!important;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold}
+.ticket-result .ticket-detail{border-top:1px solid #ddd;padding-top:12px;margin-top:12px;font-size:14px}
+.ticket-result .ticket-footer{text-align:center;font-size:11px;margin-top:18px}
+@media(max-width:600px){main{padding:10px}.panel{padding:13px}.number-grid{gap:4px}.number{padding:9px 0;font-size:12px}}
 @media print{
-  body *{visibility:hidden!important}
-  #ticketResult,#ticketResult *{visibility:visible!important}
-  #ticketResult{
-    display:block!important;
-    position:absolute;
-    left:0;
-    top:0;
-    width:100%;
-    border:1px dashed #333;
-    margin:0;
-    background:#fff!important;
-    color:#000!important;
-  }
-  #ticketResult .ticket-result{
-    border:1px dashed #333;
-    background:#fff!important;
-    color:#000!important;
-  }
-  #ticketResult .ticket-result *{
-    color:#000!important;
-  }
-  #ticketResult .ticket-number{
-    background:#fff!important;
-    color:#000!important;
-    border:1px solid #000!important;
-  }
-  .no-print{display:none!important}
+body *{visibility:hidden!important}
+#ticketResult,#ticketResult *{visibility:visible!important}
+#ticketResult{display:block!important;position:absolute;left:0;top:0;width:100%;border:1px dashed #333;margin:0;background:#fff!important;color:#000!important}
+#ticketResult .ticket-result{border:1px dashed #333;background:#fff!important;color:#000!important}
+#ticketResult .ticket-result *{color:#000!important}
+#ticketResult .ticket-number{background:#fff!important;color:#000!important;border:1px solid #000!important}
+.no-print{display:none!important}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -226,18 +75,11 @@ button{
 
 <div id="loginSection" class="login-box panel">
   <h2>Cashier Login</h2>
-
   <label>Email</label>
   <input id="email" type="email" placeholder="Cashier email">
-
   <label>Password</label>
   <input id="password" type="password" placeholder="Password">
-
-  <button id="loginBtn" class="gold-btn"
-          style="width:100%;margin-top:16px">
-    LOGIN
-  </button>
-
+  <button id="loginBtn" class="gold-btn" style="width:100%;margin-top:16px">LOGIN</button>
   <div id="loginMessage" class="message error"></div>
 </div>
 
@@ -246,517 +88,439 @@ button{
   <section class="panel">
     <h2>Cashier Overview</h2>
     <div class="stats">
-      <div class="stat">
-        <small>My Tickets</small>
-        <strong id="ticketCount">0</strong>
-      </div>
-      <div class="stat">
-        <small>My Collection</small>
-        <strong id="totalCollection">0 ETB</strong>
-      </div>
+      <div class="stat"><small>My Tickets</small><strong id="ticketCount">0</strong></div>
+      <div class="stat"><small>My Collection</small><strong id="totalCollection">0 ETB</strong></div>
     </div>
   </section>
 
   <section class="panel">
+    <h2>Game Management</h2>
+    <label>New Game Name</label>
+    <input id="gameNameInput" placeholder="Example: NEXORA GAME 002">
+    <button id="createGameBtn" class="gold-btn" style="width:100%;margin-top:14px">CREATE GAME</button>
+    <div id="sessionMessage" class="message"></div>
+    <div id="sessionList"></div>
+  </section>
+
+  <section class="panel">
     <h2>Register New Ticket</h2>
+    <label>Select Open Game</label>
+    <select id="activeSessionSelect">
+      <option value="">No open game available</option>
+    </select>
 
     <label>Ticket Stake (ETB) — Minimum 20 ETB</label>
-    <input id="stakeInput" type="number" min="20"
-           step="1" placeholder="Enter ticket amount" value="20">
+    <input id="stakeInput" type="number" min="20" step="1" value="20">
 
     <label>Select Exactly 3 Numbers (1–80)</label>
     <div id="numberGrid" class="number-grid"></div>
 
     <div class="selection-info">
       Selected: <strong id="selectedNumbers">None</strong>
-      <span id="selectedCount"> (0/3)</span>
+      <span id="selectedCount">(0/3)</span>
     </div>
 
-    <button id="registerBtn" class="gold-btn"
-            style="width:100%;margin-top:18px" disabled>
-      REGISTER TICKET
-    </button>
-
+    <button id="registerBtn" class="gold-btn" style="width:100%;margin-top:18px" disabled>REGISTER TICKET</button>
     <div id="registerMessage" class="message"></div>
 
     <div id="ticketResult" class="hidden">
       <div class="ticket-result">
         <div class="ticket-brand">NEXORA</div>
         <div class="ticket-subtitle">NUMBER DRAW GAMING SYSTEM</div>
-
-        <div style="text-align:center;font-size:13px">
-          OFFICIAL TICKET
-        </div>
-
+        <div style="text-align:center;font-size:13px">OFFICIAL TICKET</div>
         <div class="ticket-id" id="printedTicketId"></div>
-
         <div class="ticket-numbers" id="printedNumbers"></div>
-
         <div class="ticket-detail">
           <div style="display:flex;justify-content:space-between">
-            <span>Ticket Stake</span>
-            <strong id="printedStake"></strong>
+            <span>Ticket Stake</span><strong id="printedStake"></strong>
           </div>
           <div style="display:flex;justify-content:space-between;margin-top:8px">
-            <span>Status</span>
-            <strong>REGISTERED</strong>
+            <span>Status</span><strong>REGISTERED</strong>
           </div>
         </div>
-
-        <div class="ticket-footer">
-          Keep this ticket safe. Ticket ID is required for verification.
-          <br><br>
-          Created By NEXORA
-        </div>
+        <div class="ticket-footer">Keep this ticket safe. Ticket ID is required for verification.<br><br>Created By NEXORA</div>
       </div>
-
-      <button id="printBtn" class="gold-btn no-print"
-              style="width:100%;margin-top:12px">
-        PRINT TICKET
-      </button>
+      <button id="printBtn" class="gold-btn no-print" style="width:100%;margin-top:12px">PRINT TICKET</button>
     </div>
   </section>
 
   <section class="panel">
     <h2>Verify Ticket</h2>
-
     <div style="display:flex;gap:10px">
       <input id="verifyInput" placeholder="Example: DG-0001">
       <button id="verifyBtn" class="gold-btn">VERIFY</button>
     </div>
-
     <div id="verifyResult"></div>
   </section>
-
 </main>
 
 <script type="module">
-import { auth, db } from "./firebase-config.js";
-
+import {auth,db} from "./firebase-config.js";
 import {
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged
+ signInWithEmailAndPassword,signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
-
 import {
-  collection,
-  doc,
-  getDoc,
-  query,
-  where,
-  onSnapshot,
-  runTransaction,
-  serverTimestamp
+ collection,doc,getDoc,query,where,onSnapshot,runTransaction,
+ serverTimestamp,addDoc,updateDoc
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+let currentUser=null;
+let selectedNumbers=[];
+let activeSessionId="";
+let sessionsUnsubscribe=null;
+let ticketsUnsubscribe=null;
+let latestTicket=null;
+let allSessions=[];
 
-let currentUser = null;
-let selectedNumbers = [];
-let activeSessionId = "";
-let ticketsUnsubscribe = null;
-let sessionsUnsubscribe = null;
-let latestTicket = null;
-
-const savedStake = localStorage.getItem("nexoraCashierStake");
-$("stakeInput").value = savedStake || "20";
+$("stakeInput").value=localStorage.getItem("nexoraCashierStake")||"20";
 
 function showMessage(id,text,type="error"){
-  const box = $(id);
-  box.textContent = text;
-  box.className = "message " + type;
-  box.style.display = "block";
+ const box=$(id);
+ box.textContent=text;
+ box.className="message "+type;
+ box.style.display="block";
 }
-
-function hideMessage(id){
-  $(id).style.display = "none";
-}
-
+function hideMessage(id){$(id).style.display="none"}
 function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
 function updateSelection(){
-  $("selectedNumbers").textContent =
-    selectedNumbers.length ? selectedNumbers.join(", ") : "None";
-
-  $("selectedCount").textContent =
-    " (" + selectedNumbers.length + "/3)";
-
-  document.querySelectorAll(".number").forEach(button=>{
-    const number = Number(button.dataset.number);
-    button.classList.toggle(
-      "selected",
-      selectedNumbers.includes(number)
-    );
-  });
-
-  $("registerBtn").disabled =
-    selectedNumbers.length !== 3 ||
-    Number($("stakeInput").value) < 20 ||
-    !activeSessionId;
+ $("selectedNumbers").textContent=selectedNumbers.length?selectedNumbers.join(", "):"None";
+ $("selectedCount").textContent=" ("+selectedNumbers.length+"/3)";
+ document.querySelectorAll(".number").forEach(button=>{
+  button.classList.toggle("selected",selectedNumbers.includes(Number(button.dataset.number)));
+ });
+ $("registerBtn").disabled=selectedNumbers.length!==3||
+ Number($("stakeInput").value)<20||!activeSessionId;
 }
 
 function createNumberGrid(){
-  const grid = $("numberGrid");
-  grid.innerHTML = "";
-
-  for(let number=1;number<=80;number++){
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "number";
-    button.textContent = number;
-    button.dataset.number = number;
-
-    button.addEventListener("click",()=>{
-      if(selectedNumbers.includes(number)){
-        selectedNumbers =
-          selectedNumbers.filter(n=>n!==number);
-      }else{
-        if(selectedNumbers.length>=3)return;
-        selectedNumbers.push(number);
-        selectedNumbers.sort((a,b)=>a-b);
-      }
-      updateSelection();
-    });
-
-    grid.appendChild(button);
-  }
+ const grid=$("numberGrid");
+ grid.innerHTML="";
+ for(let n=1;n<=80;n++){
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="number";
+  button.textContent=n;
+  button.dataset.number=n;
+  button.addEventListener("click",()=>{
+   if(selectedNumbers.includes(n)){
+    selectedNumbers=selectedNumbers.filter(x=>x!==n);
+   }else{
+    if(selectedNumbers.length>=3)return;
+    selectedNumbers.push(n);
+    selectedNumbers.sort((a,b)=>a-b);
+   }
+   updateSelection();
+  });
+  grid.appendChild(button);
+ }
 }
 
 async function verifyCashier(user){
-  const userSnap = await getDoc(doc(db,"users",user.uid));
+ const snap=await getDoc(doc(db,"users",user.uid));
+ if(!snap.exists()||snap.data().role!=="cashier"){
+  await signOut(auth);
+  throw new Error("This account is not authorized as Cashier.");
+ }
+}
 
-  if(!userSnap.exists() || userSnap.data().role!=="cashier"){
-    await signOut(auth);
-    throw new Error("This account is not authorized as Cashier.");
-  }
+async function createGame(){
+ hideMessage("sessionMessage");
+ const name=$("gameNameInput").value.trim();
+ if(!name){
+  showMessage("sessionMessage","Enter a game name.");
+  return;
+ }
+ $("createGameBtn").disabled=true;
+ $("createGameBtn").textContent="CREATING...";
+ try{
+  const ref=await addDoc(collection(db,"gameSessions"),{
+   name:name,
+   status:"open",
+   createdAt:serverTimestamp(),
+   createdBy:currentUser.uid,
+   createdByRole:"cashier"
+  });
+  $("gameNameInput").value="";
+  showMessage("sessionMessage","Game created and opened successfully.","success");
+  activeSessionId=ref.id;
+ }catch(error){
+  showMessage("sessionMessage",error.message);
+ }finally{
+  $("createGameBtn").disabled=false;
+  $("createGameBtn").textContent="CREATE GAME";
+ }
+}
+
+async function changeGameStatus(sessionId,newStatus){
+ const session=allSessions.find(s=>s.id===sessionId);
+ if(!session)return;
+
+ if(session.createdBy!==currentUser.uid){
+  showMessage("sessionMessage","You can only manage games created by your account.");
+  return;
+ }
+ if(newStatus==="open"&&session.winnerTicketId){
+  showMessage("sessionMessage","This game already has a selected winning ticket and cannot be reopened.");
+  return;
+ }
+ const action=newStatus==="closed"?"close ticket registration":"reopen this game";
+ if(!confirm("Are you sure you want to "+action+"?"))return;
+
+ try{
+  await updateDoc(doc(db,"gameSessions",sessionId),{
+   status:newStatus,
+   ...(newStatus==="closed"?{
+    closedAt:serverTimestamp(),
+    closedBy:currentUser.uid
+   }:{
+    reopenedAt:serverTimestamp(),
+    reopenedBy:currentUser.uid
+   })
+  });
+  showMessage("sessionMessage",newStatus==="closed"?"Game registration closed.":"Game reopened successfully.","success");
+ }catch(error){
+  showMessage("sessionMessage",error.message);
+ }
+}
+
+function renderSessions(){
+ const list=$("sessionList");
+ const select=$("activeSessionSelect");
+ const previous=activeSessionId;
+ const openSessions=allSessions.filter(s=>s.status==="open");
+
+ select.innerHTML="";
+ if(openSessions.length===0){
+  select.innerHTML='<option value="">No open game available</option>';
+  activeSessionId="";
+ }else{
+  openSessions.forEach(s=>{
+   const option=document.createElement("option");
+   option.value=s.id;
+   option.textContent=s.name||s.id;
+   select.appendChild(option);
+  });
+  activeSessionId=openSessions.some(s=>s.id===previous)?previous:openSessions[0].id;
+  select.value=activeSessionId;
+ }
+
+ list.innerHTML="";
+ if(allSessions.length===0){
+  list.innerHTML='<p style="color:#9DAABD">No games created yet.</p>';
+ }else{
+  allSessions.forEach(s=>{
+   const isOpen=s.status==="open";
+   const isOwner=s.createdBy===currentUser.uid;
+   const statusClass=isOpen?"status-open":"status-closed";
+   const card=document.createElement("div");
+   card.className="session-card";
+   const statusText=isOpen?"OPEN":"CLOSED";
+   let actions="";
+   if(isOwner){
+    actions=isOpen
+     ?'<button class="red-btn close-game">CLOSE REGISTRATION</button>'
+     :(s.winnerTicketId
+       ?'<button class="blue-btn" disabled>WINNER ALREADY SELECTED</button>'
+       :'<button class="gold-btn reopen-game">REOPEN GAME</button>');
+   }
+   card.innerHTML=`
+    <div class="session-head">
+     <strong>${escapeHTML(s.name||s.id)}</strong>
+     <span class="session-status ${statusClass}">${statusText}</span>
+    </div>
+    <div style="font-size:12px;color:#9DAABD;margin-top:8px">Game ID: ${escapeHTML(s.id)}</div>
+    ${s.winnerTicketId?'<div style="color:#D2AF73;margin-top:8px">Winning Ticket: '+escapeHTML(s.winnerTicketId)+'</div>':''}
+    ${actions?'<div class="session-actions">'+actions+'</div>':''}
+   `;
+   const close=card.querySelector(".close-game");
+   const reopen=card.querySelector(".reopen-game");
+   if(close)close.addEventListener("click",()=>changeGameStatus(s.id,"closed"));
+   if(reopen)reopen.addEventListener("click",()=>changeGameStatus(s.id,"open"));
+   list.appendChild(card);
+  });
+ }
+ updateSelection();
 }
 
 function listenSessions(){
-  if(sessionsUnsubscribe)sessionsUnsubscribe();
-
-  const q = query(
-    collection(db,"gameSessions"),
-    where("status","==","open")
-  );
-
-  sessionsUnsubscribe = onSnapshot(q,snapshot=>{
-    if(snapshot.empty){
-      activeSessionId = "";
-      $("registerBtn").disabled = true;
-      showMessage(
-        "registerMessage",
-        "No open game session is available."
-      );
-      return;
-    }
-
-    const firstSession = snapshot.docs[0];
-    activeSessionId = firstSession.id;
-
-    hideMessage("registerMessage");
-    updateSelection();
-
-  },error=>{
-    showMessage("registerMessage",error.message);
+ if(sessionsUnsubscribe)sessionsUnsubscribe();
+ sessionsUnsubscribe=onSnapshot(collection(db,"gameSessions"),snapshot=>{
+  allSessions=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+  allSessions.sort((a,b)=>{
+   const at=a.createdAt?.toMillis?.()||0;
+   const bt=b.createdAt?.toMillis?.()||0;
+   return bt-at;
   });
+  renderSessions();
+ },error=>showMessage("sessionMessage",error.message));
 }
 
 function listenTickets(){
-  if(ticketsUnsubscribe)ticketsUnsubscribe();
-
-  const q = query(
-    collection(db,"tickets"),
-    where("cashierUid","==",currentUser.uid)
-  );
-
-  ticketsUnsubscribe = onSnapshot(q,snapshot=>{
-    const tickets = snapshot.docs.map(item=>item.data());
-
-    $("ticketCount").textContent = tickets.length;
-
-    const total = tickets.reduce(
-      (sum,ticket)=>sum+Number(ticket.stake||0),0
-    );
-
-    $("totalCollection").textContent =
-      total.toLocaleString()+" ETB";
-
-  },error=>{
-    console.error(error);
-  });
+ if(ticketsUnsubscribe)ticketsUnsubscribe();
+ const q=query(collection(db,"tickets"),where("cashierUid","==",currentUser.uid));
+ ticketsUnsubscribe=onSnapshot(q,snapshot=>{
+  const tickets=snapshot.docs.map(d=>d.data());
+  $("ticketCount").textContent=tickets.length;
+  const total=tickets.reduce((sum,t)=>sum+Number(t.stake||0),0);
+  $("totalCollection").textContent=total.toLocaleString()+" ETB";
+ },error=>console.error(error));
 }
 
 function displayTicket(ticket){
-  latestTicket = ticket;
-
-  $("printedTicketId").textContent = ticket.ticketId;
-
-  $("printedNumbers").innerHTML =
-    ticket.numbers.map(number=>
-      `<div class="ticket-number">${String(number).padStart(2,"0")}</div>`
-    ).join("");
-
-  $("printedStake").textContent =
-    Number(ticket.stake).toLocaleString()+" ETB";
-
-  $("ticketResult").classList.remove("hidden");
+ latestTicket=ticket;
+ $("printedTicketId").textContent=ticket.ticketId;
+ $("printedNumbers").innerHTML=ticket.numbers.map(n=>'<div class="ticket-number">'+String(n).padStart(2,"0")+'</div>').join("");
+ $("printedStake").textContent=Number(ticket.stake).toLocaleString()+" ETB";
+ $("ticketResult").classList.remove("hidden");
 }
 
 async function registerTicket(){
-  hideMessage("registerMessage");
+ hideMessage("registerMessage");
+ const stake=Number($("stakeInput").value);
+ if(!Number.isInteger(stake)||stake<20){
+  showMessage("registerMessage","Minimum ticket stake is 20 ETB.");
+  return;
+ }
+ if(selectedNumbers.length!==3){
+  showMessage("registerMessage","Select exactly 3 different numbers.");
+  return;
+ }
+ if(!activeSessionId){
+  showMessage("registerMessage","Select an open game session.");
+  return;
+ }
 
-  const stake = Number($("stakeInput").value);
+ const sessionId=activeSessionId;
+ const numbers=[...selectedNumbers].sort((a,b)=>a-b);
+ const combination=numbers.join("-");
+ const combinationId=sessionId+"_"+combination;
+ $("registerBtn").disabled=true;
+ $("registerBtn").textContent="REGISTERING...";
 
-  if(!Number.isInteger(stake)||stake<20){
-    showMessage(
-      "registerMessage",
-      "Minimum ticket stake is 20 ETB."
-    );
-    return;
-  }
+ try{
+  const ticketId=await runTransaction(db,async transaction=>{
+   const counterRef=doc(db,"systemCounters","tickets");
+   const sessionRef=doc(db,"gameSessions",sessionId);
+   const combinationRef=doc(db,"ticketCombinations",combinationId);
+   const counterSnap=await transaction.get(counterRef);
+   const sessionSnap=await transaction.get(sessionRef);
+   const combinationSnap=await transaction.get(combinationRef);
 
-  if(selectedNumbers.length!==3){
-    showMessage(
-      "registerMessage",
-      "Select exactly 3 different numbers."
-    );
-    return;
-  }
+   if(!counterSnap.exists())throw new Error("Ticket counter is not configured.");
+   if(!sessionSnap.exists()||sessionSnap.data().status!=="open")throw new Error("Ticket registration is closed.");
+   if(combinationSnap.exists())throw new Error("This exact 3-number combination is already registered.");
 
-  if(!activeSessionId){
-    showMessage(
-      "registerMessage",
-      "No open game session is available."
-    );
-    return;
-  }
+   const next=Number(counterSnap.data().lastNumber||0)+1;
+   if(next>9999)throw new Error("Ticket ID limit reached.");
+   const newId="DG-"+String(next).padStart(4,"0");
+   const ticketRef=doc(db,"tickets",newId);
 
-  const numbers = [...selectedNumbers].sort((a,b)=>a-b);
-  const combination = numbers.join("-");
-  const combinationId = activeSessionId+"_"+combination;
+   transaction.update(counterRef,{lastNumber:next});
+   transaction.set(ticketRef,{
+    ticketId:newId,numbers,combination,combinationId,stake,
+    sessionId,cashierUid:currentUser.uid,status:"registered",
+    createdAt:serverTimestamp()
+   });
+   transaction.set(combinationRef,{
+    ticketId:newId,sessionId,cashierUid:currentUser.uid,
+    createdAt:serverTimestamp()
+   });
+   return newId;
+  });
 
-  $("registerBtn").disabled = true;
-  $("registerBtn").textContent = "REGISTERING...";
-
-  try{
-    const ticketId = await runTransaction(db,async transaction=>{
-      const counterRef = doc(db,"systemCounters","tickets");
-      const sessionRef = doc(db,"gameSessions",activeSessionId);
-      const combinationRef =
-        doc(db,"ticketCombinations",combinationId);
-
-      const counterSnap = await transaction.get(counterRef);
-      const sessionSnap = await transaction.get(sessionRef);
-      const combinationSnap = await transaction.get(combinationRef);
-
-      if(!counterSnap.exists()){
-        throw new Error("Ticket counter is not configured.");
-      }
-
-      if(!sessionSnap.exists() ||
-         sessionSnap.data().status!=="open"){
-        throw new Error("Ticket registration is closed.");
-      }
-
-      if(combinationSnap.exists()){
-        throw new Error(
-          "This exact 3-number combination is already registered."
-        );
-      }
-
-      const nextNumber =
-        Number(counterSnap.data().lastNumber||0)+1;
-
-      if(nextNumber>9999){
-        throw new Error("Ticket ID limit reached.");
-      }
-
-      const newTicketId =
-        "DG-"+String(nextNumber).padStart(4,"0");
-
-      const ticketRef = doc(db,"tickets",newTicketId);
-
-      transaction.update(counterRef,{
-        lastNumber:nextNumber
-      });
-
-      transaction.set(ticketRef,{
-        ticketId:newTicketId,
-        numbers:numbers,
-        combination:combination,
-        combinationId:combinationId,
-        stake:stake,
-        sessionId:activeSessionId,
-        cashierUid:currentUser.uid,
-        status:"registered",
-        createdAt:serverTimestamp()
-      });
-
-      transaction.set(combinationRef,{
-        ticketId:newTicketId,
-        sessionId:activeSessionId,
-        cashierUid:currentUser.uid,
-        createdAt:serverTimestamp()
-      });
-
-      return newTicketId;
-    });
-
-    const ticket = {
-      ticketId:ticketId,
-      numbers:numbers,
-      stake:stake
-    };
-
-    displayTicket(ticket);
-
-    showMessage(
-      "registerMessage",
-      "Ticket registered successfully: "+ticketId,
-      "success"
-    );
-
-    selectedNumbers = [];
-
-    // Keep the last stake amount for the next ticket.
-    updateSelection();
-
-  }catch(error){
-    showMessage("registerMessage",error.message);
-  }finally{
-    $("registerBtn").textContent = "REGISTER TICKET";
-    updateSelection();
-  }
+  displayTicket({ticketId,numbers,stake});
+  showMessage("registerMessage","Ticket registered successfully: "+ticketId,"success");
+  selectedNumbers=[];
+  updateSelection();
+ }catch(error){
+  showMessage("registerMessage",error.message);
+ }finally{
+  $("registerBtn").textContent="REGISTER TICKET";
+  updateSelection();
+ }
 }
 
 async function verifyTicket(){
-  const ticketId =
-    $("verifyInput").value.trim().toUpperCase();
-
-  if(!/^DG-\d{4}$/.test(ticketId)){
-    $("verifyResult").innerHTML =
-      '<div class="message error" style="display:block">Enter a valid Ticket ID.</div>';
-    return;
+ const ticketId=$("verifyInput").value.trim().toUpperCase();
+ if(!/^DG-\d{4}$/.test(ticketId)){
+  $("verifyResult").innerHTML='<div class="message error" style="display:block">Enter a valid Ticket ID.</div>';
+  return;
+ }
+ $("verifyBtn").disabled=true;
+ try{
+  const snap=await getDoc(doc(db,"tickets",ticketId));
+  if(!snap.exists()){
+   $("verifyResult").innerHTML='<div class="message error" style="display:block">Ticket not found.</div>';
+   return;
   }
-
-  $("verifyBtn").disabled = true;
-
-  try{
-    const ticketSnap =
-      await getDoc(doc(db,"tickets",ticketId));
-
-    if(!ticketSnap.exists()){
-      $("verifyResult").innerHTML =
-        '<div class="message error" style="display:block">Ticket not found.</div>';
-      return;
-    }
-
-    const ticket = ticketSnap.data();
-
-    $("verifyResult").innerHTML = `
-      <div class="ticket-result">
-        <div class="ticket-brand">NEXORA</div>
-        <div class="ticket-id">${escapeHTML(ticket.ticketId)}</div>
-        <div class="ticket-numbers">
-          ${ticket.numbers.map(n=>
-            `<div class="ticket-number">${String(n).padStart(2,"0")}</div>`
-          ).join("")}
-        </div>
-        <strong>${Number(ticket.stake).toLocaleString()} ETB</strong>
-        <p>Status: ${escapeHTML(ticket.status||"registered")}</p>
-      </div>
-    `;
-
-  }catch(error){
-    $("verifyResult").innerHTML =
-      '<div class="message error" style="display:block">'+
-      escapeHTML(error.message)+'</div>';
-  }finally{
-    $("verifyBtn").disabled = false;
-  }
+  const t=snap.data();
+  $("verifyResult").innerHTML=`
+   <div class="ticket-result">
+    <div class="ticket-brand">NEXORA</div>
+    <div class="ticket-id">${escapeHTML(t.ticketId)}</div>
+    <div class="ticket-numbers">${t.numbers.map(n=>'<div class="ticket-number">'+String(n).padStart(2,"0")+'</div>').join("")}</div>
+    <strong>${Number(t.stake).toLocaleString()} ETB</strong>
+    <p>Status: ${escapeHTML(t.status||"registered")}</p>
+   </div>`;
+ }catch(error){
+  $("verifyResult").innerHTML='<div class="message error" style="display:block">'+escapeHTML(error.message)+'</div>';
+ }finally{
+  $("verifyBtn").disabled=false;
+ }
 }
 
 $("loginBtn").addEventListener("click",async()=>{
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
-  if(!email||!password){
-    showMessage("loginMessage","Enter email and password.");
-    return;
-  }
-
-  $("loginBtn").disabled = true;
-
-  try{
-    await signInWithEmailAndPassword(auth,email,password);
-  }catch(error){
-    showMessage("loginMessage",error.message);
-  }finally{
-    $("loginBtn").disabled = false;
-  }
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ if(!email||!password){showMessage("loginMessage","Enter email and password.");return;}
+ $("loginBtn").disabled=true;
+ try{await signInWithEmailAndPassword(auth,email,password);}
+ catch(error){showMessage("loginMessage",error.message);}
+ finally{$("loginBtn").disabled=false;}
 });
-
-$("logoutBtn").addEventListener("click",()=>{
-  signOut(auth);
+$("logoutBtn").addEventListener("click",()=>signOut(auth));
+$("createGameBtn").addEventListener("click",createGame);
+$("activeSessionSelect").addEventListener("change",()=>{
+ activeSessionId=$("activeSessionSelect").value;
+ selectedNumbers=[];
+ updateSelection();
 });
-
 $("stakeInput").addEventListener("input",()=>{
-  const stake = Number($("stakeInput").value);
-
-  if(Number.isInteger(stake) && stake>=20){
-    localStorage.setItem("nexoraCashierStake",String(stake));
-  }
-
-  updateSelection();
+ const stake=Number($("stakeInput").value);
+ if(Number.isInteger(stake)&&stake>=20)localStorage.setItem("nexoraCashierStake",String(stake));
+ updateSelection();
 });
-
 $("registerBtn").addEventListener("click",registerTicket);
 $("verifyBtn").addEventListener("click",verifyTicket);
-
-$("printBtn").addEventListener("click",()=>{
-  window.print();
-});
+$("printBtn").addEventListener("click",()=>window.print());
 
 createNumberGrid();
 
 onAuthStateChanged(auth,async user=>{
-  if(!user){
-    currentUser = null;
-
-    $("loginSection").classList.remove("hidden");
-    $("appSection").classList.add("hidden");
-    $("logoutBtn").classList.add("hidden");
-
-    if(ticketsUnsubscribe)ticketsUnsubscribe();
-    if(sessionsUnsubscribe)sessionsUnsubscribe();
-
-    return;
-  }
-
-  try{
-    await verifyCashier(user);
-
-    currentUser = user;
-
-    $("loginSection").classList.add("hidden");
-    $("appSection").classList.remove("hidden");
-    $("logoutBtn").classList.remove("hidden");
-
-    listenSessions();
-    listenTickets();
-
-  }catch(error){
-    showMessage("loginMessage",error.message);
-  }
+ if(!user){
+  currentUser=null;
+  $("loginSection").classList.remove("hidden");
+  $("appSection").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+  if(ticketsUnsubscribe)ticketsUnsubscribe();
+  if(sessionsUnsubscribe)sessionsUnsubscribe();
+  return;
+ }
+ try{
+  await verifyCashier(user);
+  currentUser=user;
+  $("loginSection").classList.add("hidden");
+  $("appSection").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  listenSessions();
+  listenTickets();
+ }catch(error){
+  showMessage("loginMessage",error.message);
+ }
 });
 </script>
 </body>
