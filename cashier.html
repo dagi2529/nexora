@@ -120,16 +120,19 @@ button{
 .ticket-result{
   border:1px dashed var(--gold);
   background:#fff;
-  color:#101D32;
+  color:#000;
   border-radius:10px;
   padding:20px;
   margin-top:15px;
+}
+.ticket-result,
+.ticket-result *{
+  color:#000 !important;
 }
 .ticket-result .ticket-brand{
   text-align:center;
   font-size:24px;
   font-weight:bold;
-  color:#101D32;
 }
 .ticket-result .ticket-subtitle{
   text-align:center;
@@ -153,8 +156,9 @@ button{
   width:48px;
   height:48px;
   border-radius:50%;
-  background:#101D32;
-  color:#D2AF73;
+  background:#fff;
+  border:1px solid #000;
+  color:#000 !important;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -171,7 +175,6 @@ button{
   text-align:center;
   font-size:11px;
   margin-top:18px;
-  color:#555;
 }
 @media(max-width:600px){
   main{padding:10px}
@@ -190,8 +193,22 @@ button{
     width:100%;
     border:1px dashed #333;
     margin:0;
+    background:#fff!important;
+    color:#000!important;
   }
-  #ticketResult .ticket-result{border:1px dashed #333}
+  #ticketResult .ticket-result{
+    border:1px dashed #333;
+    background:#fff!important;
+    color:#000!important;
+  }
+  #ticketResult .ticket-result *{
+    color:#000!important;
+  }
+  #ticketResult .ticket-number{
+    background:#fff!important;
+    color:#000!important;
+    border:1px solid #000!important;
+  }
   .no-print{display:none!important}
 }
 </style>
@@ -245,7 +262,7 @@ button{
 
     <label>Ticket Stake (ETB) — Minimum 20 ETB</label>
     <input id="stakeInput" type="number" min="20"
-           step="1" placeholder="Enter ticket amount">
+           step="1" placeholder="Enter ticket amount" value="20">
 
     <label>Select Exactly 3 Numbers (1–80)</label>
     <div id="numberGrid" class="number-grid"></div>
@@ -342,6 +359,9 @@ let ticketsUnsubscribe = null;
 let sessionsUnsubscribe = null;
 let latestTicket = null;
 
+const savedStake = localStorage.getItem("nexoraCashierStake");
+$("stakeInput").value = savedStake || "20";
+
 function showMessage(id,text,type="error"){
   const box = $(id);
   box.textContent = text;
@@ -380,7 +400,8 @@ function updateSelection(){
 
   $("registerBtn").disabled =
     selectedNumbers.length !== 3 ||
-    Number($("stakeInput").value) < 20;
+    Number($("stakeInput").value) < 20 ||
+    !activeSessionId;
 }
 
 function createNumberGrid(){
@@ -605,8 +626,8 @@ async function registerTicket(){
     );
 
     selectedNumbers = [];
-    $("stakeInput").value = "";
 
+    // Keep the last stake amount for the next ticket.
     updateSelection();
 
   }catch(error){
@@ -688,7 +709,16 @@ $("logoutBtn").addEventListener("click",()=>{
   signOut(auth);
 });
 
-$("stakeInput").addEventListener("input",updateSelection);
+$("stakeInput").addEventListener("input",()=>{
+  const stake = Number($("stakeInput").value);
+
+  if(Number.isInteger(stake) && stake>=20){
+    localStorage.setItem("nexoraCashierStake",String(stake));
+  }
+
+  updateSelection();
+});
+
 $("registerBtn").addEventListener("click",registerTicket);
 $("verifyBtn").addEventListener("click",verifyTicket);
 
