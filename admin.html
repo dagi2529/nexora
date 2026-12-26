@@ -8,18 +8,13 @@
 
 <style>
 :root{
---navy:#101D32;
---panel:#192942;
---gold:#D2AF73;
---white:#fff;
---muted:#9DAABD;
---bg:#0B1526;
---green:#45C58A;
---red:#F16D75;
+--navy:#101D32;--panel:#192942;--gold:#D2AF73;
+--white:#fff;--muted:#9DAABD;--bg:#0B1526;
+--green:#45C58A;--red:#F16D75;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:var(--bg);color:var(--white)}
-button,input{font:inherit}
+button,input,select{font:inherit}
 .hidden{display:none!important}
 .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .login-box{width:100%;max-width:410px;background:var(--panel);border:1px solid #354962;border-radius:16px;padding:30px}
@@ -27,8 +22,8 @@ button,input{font:inherit}
 .login-box h2{text-align:center;margin:15px 0 8px}
 .subtitle{text-align:center;color:var(--muted);font-size:13px;margin-bottom:25px}
 label{display:block;color:var(--muted);font-size:13px;margin:15px 0 7px}
-input{width:100%;padding:13px;background:var(--bg);border:1px solid #354962;border-radius:8px;color:white;outline:none}
-input:focus{border-color:var(--gold)}
+input,select{width:100%;padding:13px;background:var(--bg);border:1px solid #354962;border-radius:8px;color:white;outline:none}
+input:focus,select:focus{border-color:var(--gold)}
 button{border:0;border-radius:8px;padding:12px 16px;cursor:pointer;font-weight:bold}
 button:disabled{opacity:.5;cursor:not-allowed}
 .primary{background:var(--gold);color:var(--navy)}
@@ -50,24 +45,30 @@ h1{font-size:25px}
 .card,.section{background:var(--panel);border:1px solid #293950;border-radius:12px;padding:20px}
 .card-label{color:var(--muted);font-size:12px}
 .card-value{font-size:27px;font-weight:bold;margin-top:14px}
-.gold{color:var(--gold)}
-.green{color:var(--green)}
+.gold{color:var(--gold)}.green{color:var(--green)}
 .section{margin-bottom:22px}
 .section h2{font-size:17px;margin-bottom:15px}
 .empty{color:var(--muted);font-size:13px;line-height:1.7}
-.form-grid{display:grid;grid-template-columns:2fr 1fr;gap:15px}
+.form-grid{display:grid;grid-template-columns:1fr;gap:15px}
 .form-actions{margin-top:20px}
 .form-message{font-size:13px;margin-top:13px;line-height:1.5}
 .session-list{display:grid;gap:12px}
 .session-card{background:#101D32;border:1px solid #354962;border-radius:10px;padding:16px}
 .session-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .session-name{font-size:16px;font-weight:bold}
-.session-info{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.8}
+.session-info{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.8;overflow-wrap:anywhere}
 .status{font-size:11px;font-weight:bold;padding:6px 10px;border-radius:20px}
 .status-open{background:#164936;color:#65E3A8}
 .status-closed{background:#49333A;color:#FF9BA3}
-.session-actions{margin-top:14px}
+.status-selected{background:#3e3524;color:var(--gold)}
+.session-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
 .close-btn{background:#49333A;color:#FF9BA3}
+.select-btn{background:var(--gold);color:var(--navy)}
+.winner-box{margin-top:15px;padding:15px;background:#192942;border:1px solid #8a7043;border-radius:9px}
+.winner-box h3{font-size:14px;color:var(--gold);margin-bottom:10px}
+.winner-box select{margin-bottom:12px}
+.winner-label{color:var(--muted);font-size:12px;margin-top:10px}
+.winner-id{font-size:22px;font-weight:bold;color:var(--gold);margin-top:7px}
 .small-note{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6}
 footer{color:#718096;text-align:center;padding:25px;font-size:12px}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
@@ -93,14 +94,11 @@ footer{color:#718096;text-align:center;padding:25px;font-size:12px}
 <div class="logo">NEXORA</div>
 <h2>Admin Login</h2>
 <p class="subtitle">NUMBER DRAW GAMING SYSTEM</p>
-
 <form id="loginForm">
 <label for="email">Admin Email</label>
 <input id="email" type="email" required autocomplete="username" placeholder="Enter admin email">
-
 <label for="password">Password</label>
 <input id="password" type="password" required autocomplete="current-password" placeholder="Enter password">
-
 <button class="primary" id="loginButton" type="submit">Sign In</button>
 <p class="message" id="loginMessage"></p>
 </form>
@@ -108,7 +106,6 @@ footer{color:#718096;text-align:center;padding:25px;font-size:12px}
 </section>
 
 <section id="dashboard" class="hidden">
-
 <aside class="sidebar">
 <div class="brand">NEXORA</div>
 <div class="menu-title">MAIN MENU</div>
@@ -125,7 +122,6 @@ footer{color:#718096;text-align:center;padding:25px;font-size:12px}
 </aside>
 
 <main class="main" id="dashboardTop">
-
 <div class="topbar">
 <div>
 <h1>Admin Dashboard</h1>
@@ -139,397 +135,461 @@ footer{color:#718096;text-align:center;padding:25px;font-size:12px}
 
 <div class="notice">
 ADMIN ACCESS VERIFIED. Firebase Authentication connected.
-Game sessions are stored in Cloud Firestore.
+Game sessions and winning ticket selection are stored in Cloud Firestore.
 </div>
 
 <section class="grid">
-<div class="card">
-<div class="card-label">Total Game Sessions</div>
-<div class="card-value gold" id="totalSessions">0</div>
-</div>
-<div class="card">
-<div class="card-label">Open Sessions</div>
-<div class="card-value green" id="openSessions">0</div>
-</div>
-<div class="card">
-<div class="card-label">Closed Sessions</div>
-<div class="card-value" id="closedSessions">0</div>
-</div>
-<div class="card">
-<div class="card-label">Session Management</div>
-<div class="card-value gold">ACTIVE</div>
-</div>
+<div class="card"><div class="card-label">Total Game Sessions</div><div class="card-value gold" id="totalSessions">0</div></div>
+<div class="card"><div class="card-label">Open Sessions</div><div class="card-value green" id="openSessions">0</div></div>
+<div class="card"><div class="card-label">Closed Sessions</div><div class="card-value" id="closedSessions">0</div></div>
+<div class="card"><div class="card-label">Session Management</div><div class="card-value gold">ACTIVE</div></div>
 </section>
 
 <section class="section" id="games">
 <h2>Create Game Session</h2>
-
 <form id="sessionForm">
 <div class="form-grid">
 <div>
 <label for="sessionName">Game Session Name</label>
 <input id="sessionName" type="text" maxlength="50" required placeholder="Example: Game 001">
 </div>
-<div>
-<label for="ticketPrice">Ticket Price (ETB)</label>
-<input id="ticketPrice" type="number" min="20" step="1" required placeholder="Minimum 20">
 </div>
-</div>
-
 <div class="form-actions">
 <button class="primary" id="createSessionButton" type="submit">Create Game Session</button>
 </div>
-
 <p class="form-message" id="sessionMessage"></p>
 </form>
-
-<p class="small-note">
-Each game session has one fixed ticket price. The cashier will use this session price when registering tickets.
-A session starts with ticket registration OPEN.
-</p>
+<p class="small-note">A new session starts with ticket registration OPEN. Cashiers choose the stake amount for each ticket.</p>
 </section>
 
 <section class="section">
 <h2>Game Session Records</h2>
-<div id="sessionList" class="session-list">
-<p class="empty">Loading game sessions...</p>
-</div>
+<div id="sessionList" class="session-list"><p class="empty">Loading game sessions...</p></div>
 </section>
 
 <section class="section" id="tickets">
 <h2>Tickets</h2>
 <p class="empty">Ticket management will be connected in the next development stage.</p>
 </section>
-
 <section class="section" id="cashiers">
 <h2>Cashier Management</h2>
 <p class="empty">Cashier accounts and performance records will appear here.</p>
 </section>
-
 <section class="section" id="reports">
 <h2>Financial Reports</h2>
 <p class="empty">Financial reports will appear after secure transaction processing is implemented.</p>
 </section>
-
 <section class="section" id="settings">
 <h2>System Settings</h2>
 <p class="empty">System settings module is not yet configured.</p>
 </section>
-
 <footer>NEXORA — NUMBER DRAW GAMING SYSTEM</footer>
 </main>
 </section>
 
 <script type="module">
+const $ = id => document.getElementById(id);
 
-const loginScreen = document.getElementById("loginScreen");
-const dashboard = document.getElementById("dashboard");
-const loginForm = document.getElementById("loginForm");
-const loginButton = document.getElementById("loginButton");
-const loginMessage = document.getElementById("loginMessage");
-
-const sessionForm = document.getElementById("sessionForm");
-const sessionMessage = document.getElementById("sessionMessage");
-const createSessionButton = document.getElementById("createSessionButton");
-const sessionList = document.getElementById("sessionList");
+const loginScreen = $("loginScreen");
+const dashboard = $("dashboard");
+const loginForm = $("loginForm");
+const loginButton = $("loginButton");
+const loginMessage = $("loginMessage");
+const sessionForm = $("sessionForm");
+const sessionMessage = $("sessionMessage");
+const createSessionButton = $("createSessionButton");
+const sessionList = $("sessionList");
 
 let currentUser = null;
 let firestoreModules = null;
 let stopSessionListener = null;
 
-function showLogin(message = "") {
-dashboard.classList.add("hidden");
-loginScreen.classList.remove("hidden");
-loginMessage.textContent = message;
+function showLogin(message=""){
+  dashboard.classList.add("hidden");
+  loginScreen.classList.remove("hidden");
+  loginMessage.textContent = message;
 }
 
-function showDashboard() {
-loginScreen.classList.add("hidden");
-dashboard.classList.remove("hidden");
+function showDashboard(){
+  loginScreen.classList.add("hidden");
+  dashboard.classList.remove("hidden");
 }
 
-function showSessionMessage(message, success = false) {
-sessionMessage.textContent = message;
-sessionMessage.style.color = success ? "#45C58A" : "#ff9b9b";
+function showSessionMessage(message,success=false){
+  sessionMessage.textContent = message;
+  sessionMessage.style.color = success ? "#45C58A" : "#ff9b9b";
 }
 
-function formatDate(timestamp) {
-if (!timestamp || typeof timestamp.toDate !== "function") {
-return "Date unavailable";
-}
-return timestamp.toDate().toLocaleString();
+function formatDate(timestamp){
+  if(!timestamp || typeof timestamp.toDate !== "function") return "Date unavailable";
+  return timestamp.toDate().toLocaleString();
 }
 
-function updateCounters(sessions) {
-document.getElementById("totalSessions").textContent = sessions.length;
-document.getElementById("openSessions").textContent =
-sessions.filter(s => s.status === "open").length;
-document.getElementById("closedSessions").textContent =
-sessions.filter(s => s.status === "closed").length;
+function updateCounters(sessions){
+  $("totalSessions").textContent = sessions.length;
+  $("openSessions").textContent = sessions.filter(s=>s.status==="open").length;
+  $("closedSessions").textContent = sessions.filter(s=>s.status!=="open").length;
 }
 
-function renderSessions(snapshot) {
-const sessions = [];
+function renderSessions(snapshot){
+  const sessions = [];
+  snapshot.forEach(item=>sessions.push({id:item.id,...item.data()}));
 
-snapshot.forEach(item => {
-sessions.push({
-id: item.id,
-...item.data()
-});
-});
+  updateCounters(sessions);
+  sessionList.replaceChildren();
 
-updateCounters(sessions);
-sessionList.replaceChildren();
+  if(sessions.length===0){
+    const empty=document.createElement("p");
+    empty.className="empty";
+    empty.textContent="No game sessions created yet.";
+    sessionList.appendChild(empty);
+    return;
+  }
 
-if (sessions.length === 0) {
-const empty = document.createElement("p");
-empty.className = "empty";
-empty.textContent = "No game sessions created yet.";
-sessionList.appendChild(empty);
-return;
+  sessions.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+
+  sessions.forEach(session=>{
+    const card=document.createElement("div");
+    card.className="session-card";
+
+    const top=document.createElement("div");
+    top.className="session-top";
+
+    const name=document.createElement("div");
+    name.className="session-name";
+    name.textContent=session.name||"Unnamed Session";
+
+    const status=document.createElement("span");
+    status.className="status "+(session.status==="open"?"status-open":"status-closed");
+    status.textContent=session.status==="open"?"OPEN":"CLOSED";
+
+    top.append(name,status);
+
+    const info=document.createElement("div");
+    info.className="session-info";
+    info.textContent="Session ID: "+session.id+" | Created: "+formatDate(session.createdAt);
+
+    card.append(top,info);
+
+    if(session.status==="open"){
+      const actions=document.createElement("div");
+      actions.className="session-actions";
+      const closeButton=document.createElement("button");
+      closeButton.className="close-btn";
+      closeButton.textContent="Close Ticket Registration";
+      closeButton.addEventListener("click",()=>closeSession(session.id,closeButton));
+      actions.appendChild(closeButton);
+      card.appendChild(actions);
+    }else{
+      if(session.winnerTicketId){
+        const selected=document.createElement("div");
+        selected.className="winner-box";
+        const heading=document.createElement("h3");
+        heading.textContent="WINNING TICKET SELECTED";
+        const ticketId=document.createElement("div");
+        ticketId.className="winner-id";
+        ticketId.textContent=session.winnerTicketId;
+        const details=document.createElement("div");
+        details.className="winner-label";
+        details.textContent="Selected: "+formatDate(session.winnerSelectedAt);
+        selected.append(heading,ticketId,details);
+        card.appendChild(selected);
+      }else{
+        const actions=document.createElement("div");
+        actions.className="session-actions";
+        const selectButton=document.createElement("button");
+        selectButton.className="select-btn";
+        selectButton.textContent="Select Winning Ticket";
+        selectButton.addEventListener("click",()=>showTicketSelection(session,card,selectButton));
+        actions.appendChild(selectButton);
+        card.appendChild(actions);
+      }
+    }
+
+    sessionList.appendChild(card);
+  });
 }
 
-sessions.sort((a,b) => {
-const aTime = a.createdAt?.toMillis?.() || 0;
-const bTime = b.createdAt?.toMillis?.() || 0;
-return bTime - aTime;
-});
+async function closeSession(sessionId,button){
+  if(!currentUser)return;
 
-sessions.forEach(session => {
-const card = document.createElement("div");
-card.className = "session-card";
+  if(!confirm("Close ticket registration for this game session?"))return;
 
-const top = document.createElement("div");
-top.className = "session-top";
+  button.disabled=true;
+  button.textContent="Closing...";
 
-const name = document.createElement("div");
-name.className = "session-name";
-name.textContent = session.name || "Unnamed Session";
-
-const status = document.createElement("span");
-status.className = "status " +
-(session.status === "open" ? "status-open" : "status-closed");
-status.textContent = session.status === "open" ? "OPEN" : "CLOSED";
-
-top.append(name, status);
-
-const info = document.createElement("div");
-info.className = "session-info";
-info.textContent =
-"Session ID: " + session.id +
-" | Ticket Price: " + session.ticketPrice + " ETB" +
-" | Created: " + formatDate(session.createdAt);
-
-card.append(top, info);
-
-if (session.status === "open") {
-const actions = document.createElement("div");
-actions.className = "session-actions";
-
-const closeButton = document.createElement("button");
-closeButton.className = "close-btn";
-closeButton.textContent = "Close Ticket Registration";
-closeButton.addEventListener("click", () => closeSession(session.id, closeButton));
-
-actions.appendChild(closeButton);
-card.appendChild(actions);
+  try{
+    const {doc,updateDoc,serverTimestamp,db}=firestoreModules;
+    await updateDoc(doc(db,"gameSessions",sessionId),{
+      status:"closed",
+      closedAt:serverTimestamp(),
+      closedBy:currentUser.uid
+    });
+  }catch(error){
+    alert("Could not close session: "+error.message);
+    button.disabled=false;
+    button.textContent="Close Ticket Registration";
+  }
 }
 
-sessionList.appendChild(card);
-});
+async function showTicketSelection(session,card,button){
+  button.disabled=true;
+  button.textContent="Loading tickets...";
+
+  try{
+    const {collection,query,where,getDocs,db}=firestoreModules;
+
+    const ticketQuery=query(
+      collection(db,"tickets"),
+      where("sessionId","==",session.id)
+    );
+
+    const ticketSnapshot=await getDocs(ticketQuery);
+
+    if(ticketSnapshot.empty){
+      alert("There are no registered tickets in this game session.");
+      button.disabled=false;
+      button.textContent="Select Winning Ticket";
+      return;
+    }
+
+    const tickets=ticketSnapshot.docs.map(item=>item.data());
+
+    const box=document.createElement("div");
+    box.className="winner-box";
+
+    const heading=document.createElement("h3");
+    heading.textContent="SELECT WINNING TICKET";
+
+    const label=document.createElement("label");
+    label.textContent="Choose one registered ticket";
+
+    const select=document.createElement("select");
+
+    const placeholder=document.createElement("option");
+    placeholder.value="";
+    placeholder.textContent="Select Ticket ID";
+    select.appendChild(placeholder);
+
+    tickets.sort((a,b)=>String(a.ticketId).localeCompare(String(b.ticketId)));
+
+    tickets.forEach(ticket=>{
+      const option=document.createElement("option");
+      option.value=ticket.ticketId;
+      option.textContent=ticket.ticketId+" — "+ticket.numbers.join(", ")+" — "+Number(ticket.stake).toLocaleString()+" ETB";
+      select.appendChild(option);
+    });
+
+    const saveButton=document.createElement("button");
+    saveButton.className="select-btn";
+    saveButton.textContent="CONFIRM WINNING TICKET";
+    saveButton.disabled=true;
+
+    select.addEventListener("change",()=>{
+      saveButton.disabled=!select.value;
+    });
+
+    saveButton.addEventListener("click",()=>saveWinningTicket(session,select.value,saveButton));
+
+    const cancelButton=document.createElement("button");
+    cancelButton.className="close-btn";
+    cancelButton.textContent="Cancel";
+    cancelButton.addEventListener("click",()=>{
+      box.remove();
+      button.disabled=false;
+      button.textContent="Select Winning Ticket";
+    });
+
+    const actions=document.createElement("div");
+    actions.className="session-actions";
+    actions.append(saveButton,cancelButton);
+
+    box.append(heading,label,select,actions);
+    card.appendChild(box);
+    button.textContent="Selection Opened";
+
+  }catch(error){
+    alert("Could not load tickets: "+error.message);
+    button.disabled=false;
+    button.textContent="Select Winning Ticket";
+  }
 }
 
-async function closeSession(sessionId, button) {
-if (!currentUser) return;
+async function saveWinningTicket(session,ticketId,button){
+  if(!currentUser||!ticketId)return;
 
-const confirmed = confirm(
-"Close ticket registration for this game session? Cashiers will no longer be able to register tickets."
-);
+  if(!confirm("Confirm "+ticketId+" as the winning ticket for "+session.name+"? This selection will be recorded."))return;
 
-if (!confirmed) return;
+  button.disabled=true;
+  button.textContent="Saving...";
 
-button.disabled = true;
-button.textContent = "Closing...";
+  try{
+    const {doc,getDoc,updateDoc,serverTimestamp,db}=firestoreModules;
+    const sessionRef=doc(db,"gameSessions",session.id);
+    const sessionSnap=await getDoc(sessionRef);
 
-try {
-const { doc, updateDoc, serverTimestamp } = firestoreModules;
+    if(!sessionSnap.exists())throw new Error("Game session not found.");
 
-await updateDoc(doc(firestoreModules.db, "gameSessions", sessionId), {
-status: "closed",
-closedAt: serverTimestamp(),
-closedBy: currentUser.uid
-});
+    const sessionData=sessionSnap.data();
 
-} catch (error) {
-alert("Could not close session: " + error.message);
-button.disabled = false;
-button.textContent = "Close Ticket Registration";
-}
-}
+    if(sessionData.status!=="closed")throw new Error("Ticket registration must be closed first.");
+    if(sessionData.winnerTicketId)throw new Error("A winning ticket has already been selected.");
 
-function listenToSessions() {
-if (stopSessionListener) {
-stopSessionListener();
-stopSessionListener = null;
-}
+    const ticketSnap=await getDoc(doc(db,"tickets",ticketId));
 
-const { collection, onSnapshot } = firestoreModules;
+    if(!ticketSnap.exists())throw new Error("Selected ticket no longer exists.");
+    if(ticketSnap.data().sessionId!==session.id)throw new Error("Ticket does not belong to this game session.");
 
-stopSessionListener = onSnapshot(
-collection(firestoreModules.db, "gameSessions"),
-renderSessions,
-error => {
-sessionList.textContent = "Could not load sessions: " + error.message;
-}
-);
+    await updateDoc(sessionRef,{
+      winnerTicketId:ticketId,
+      winnerSelectedAt:serverTimestamp(),
+      winnerSelectedBy:currentUser.uid,
+      winnerSelectionStatus:"selected"
+    });
+
+    alert("Winning ticket selection saved: "+ticketId);
+
+  }catch(error){
+    alert("Could not save winning ticket: "+error.message);
+    button.disabled=false;
+    button.textContent="CONFIRM WINNING TICKET";
+  }
 }
 
-try {
+function listenToSessions(){
+  if(stopSessionListener){
+    stopSessionListener();
+    stopSessionListener=null;
+  }
 
-const { auth, db } = await import("./firebase-config.js");
+  const {collection,onSnapshot,db}=firestoreModules;
 
-const {
-signInWithEmailAndPassword,
-signOut,
-onAuthStateChanged
-} = await import("https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js");
-
-const {
-doc,
-getDoc,
-collection,
-addDoc,
-onSnapshot,
-updateDoc,
-serverTimestamp
-} = await import("https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js");
-
-firestoreModules = {
-db,
-doc,
-collection,
-addDoc,
-onSnapshot,
-updateDoc,
-serverTimestamp
-};
-
-async function verifyAdmin(user) {
-const userDoc = await getDoc(doc(db, "users", user.uid));
-
-if (!userDoc.exists() || userDoc.data().role !== "admin") {
-await signOut(auth);
-currentUser = null;
-showLogin("Access denied: Admin role not found.");
-return;
+  stopSessionListener=onSnapshot(
+    collection(db,"gameSessions"),
+    renderSessions,
+    error=>{
+      sessionList.textContent="Could not load sessions: "+error.message;
+    }
+  );
 }
 
-currentUser = user;
-showDashboard();
-listenToSessions();
+try{
+  const {auth,db}=await import("./firebase-config.js");
+
+  const {
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  }=await import("https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js");
+
+  const {
+    doc,getDoc,collection,addDoc,getDocs,query,where,
+    onSnapshot,updateDoc,serverTimestamp
+  }=await import("https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js");
+
+  firestoreModules={db,doc,getDoc,collection,addDoc,getDocs,query,where,onSnapshot,updateDoc,serverTimestamp};
+
+  async function verifyAdmin(user){
+    const userDoc=await getDoc(doc(db,"users",user.uid));
+
+    if(!userDoc.exists()||userDoc.data().role!=="admin"){
+      await signOut(auth);
+      currentUser=null;
+      showLogin("Access denied: Admin role not found.");
+      return;
+    }
+
+    currentUser=user;
+    showDashboard();
+    listenToSessions();
+  }
+
+  loginForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    loginButton.disabled=true;
+    loginButton.textContent="Signing in...";
+    loginMessage.textContent="";
+
+    try{
+      const email=$("email").value.trim();
+      const password=$("password").value;
+      const result=await signInWithEmailAndPassword(auth,email,password);
+      await verifyAdmin(result.user);
+    }catch(error){
+      loginMessage.textContent="ERROR: "+(error.code||"")+" - "+error.message;
+    }finally{
+      loginButton.disabled=false;
+      loginButton.textContent="Sign In";
+    }
+  });
+
+  sessionForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+
+    if(!currentUser){
+      showSessionMessage("Admin login required.");
+      return;
+    }
+
+    const name=$("sessionName").value.trim();
+    if(!name){
+      showSessionMessage("Enter a game session name.");
+      return;
+    }
+
+    createSessionButton.disabled=true;
+    createSessionButton.textContent="Creating...";
+    showSessionMessage("");
+
+    try{
+      await addDoc(collection(db,"gameSessions"),{
+        name:name,
+        status:"open",
+        createdAt:serverTimestamp(),
+        createdBy:currentUser.uid
+      });
+
+      sessionForm.reset();
+      showSessionMessage("Game session created successfully.",true);
+    }catch(error){
+      showSessionMessage("Could not create session: "+error.message);
+    }finally{
+      createSessionButton.disabled=false;
+      createSessionButton.textContent="Create Game Session";
+    }
+  });
+
+  $("logoutButton").addEventListener("click",async()=>{
+    if(stopSessionListener){
+      stopSessionListener();
+      stopSessionListener=null;
+    }
+    currentUser=null;
+    await signOut(auth);
+    showLogin();
+  });
+
+  onAuthStateChanged(auth,async user=>{
+    if(!user){
+      if(stopSessionListener){
+        stopSessionListener();
+        stopSessionListener=null;
+      }
+      currentUser=null;
+      showLogin();
+      return;
+    }
+
+    try{
+      await verifyAdmin(user);
+    }catch(error){
+      showLogin("ERROR: "+error.message);
+    }
+  });
+
+}catch(error){
+  showLogin("SYSTEM ERROR: "+error.message);
 }
-
-loginForm.addEventListener("submit", async event => {
-event.preventDefault();
-
-loginButton.disabled = true;
-loginButton.textContent = "Signing in...";
-loginMessage.textContent = "";
-
-try {
-const email = document.getElementById("email").value.trim();
-const password = document.getElementById("password").value;
-
-const result = await signInWithEmailAndPassword(auth, email, password);
-await verifyAdmin(result.user);
-
-} catch (error) {
-loginMessage.textContent = "ERROR: " +
-(error.code || "") + " - " + error.message;
-} finally {
-loginButton.disabled = false;
-loginButton.textContent = "Sign In";
-}
-});
-
-sessionForm.addEventListener("submit", async event => {
-event.preventDefault();
-
-if (!currentUser) {
-showSessionMessage("Admin login required.");
-return;
-}
-
-const name = document.getElementById("sessionName").value.trim();
-const ticketPrice = Number(document.getElementById("ticketPrice").value);
-
-if (!name) {
-showSessionMessage("Enter a game session name.");
-return;
-}
-
-if (!Number.isSafeInteger(ticketPrice) || ticketPrice < 20) {
-showSessionMessage("Ticket price must be a whole number of at least 20 ETB.");
-return;
-}
-
-createSessionButton.disabled = true;
-createSessionButton.textContent = "Creating...";
-showSessionMessage("");
-
-try {
-await addDoc(collection(db, "gameSessions"), {
-name: name,
-ticketPrice: ticketPrice,
-status: "open",
-createdAt: serverTimestamp(),
-createdBy: currentUser.uid
-});
-
-sessionForm.reset();
-showSessionMessage("Game session created successfully.", true);
-
-} catch (error) {
-showSessionMessage("Could not create session: " + error.message);
-} finally {
-createSessionButton.disabled = false;
-createSessionButton.textContent = "Create Game Session";
-}
-});
-
-document.getElementById("logoutButton").addEventListener("click", async () => {
-if (stopSessionListener) {
-stopSessionListener();
-stopSessionListener = null;
-}
-
-currentUser = null;
-await signOut(auth);
-showLogin();
-});
-
-onAuthStateChanged(auth, async user => {
-if (!user) {
-if (stopSessionListener) {
-stopSessionListener();
-stopSessionListener = null;
-}
-currentUser = null;
-showLogin();
-return;
-}
-
-try {
-await verifyAdmin(user);
-} catch (error) {
-showLogin("ERROR: " + error.message);
-}
-});
-
-} catch (error) {
-showLogin("SYSTEM ERROR: " + error.message);
-}
-
 </script>
 </body>
 </html>
