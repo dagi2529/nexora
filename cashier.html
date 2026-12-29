@@ -51,6 +51,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .ticket-result .ticket-number{width:48px;height:48px;border-radius:50%;background:#fff;border:1px solid #000;color:#000!important;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold}
 .ticket-result .ticket-detail{border-top:1px solid #ddd;padding-top:12px;margin-top:12px;font-size:14px}
 .ticket-result .ticket-footer{text-align:center;font-size:11px;margin-top:18px}
+.win-status{background:#16482f;color:#c9ffdc;padding:10px;border-radius:7px;font-weight:bold;text-align:center;margin-top:12px}
+.paid-status{background:#572525;color:#ff7777;padding:10px;border-radius:7px;font-weight:bold;text-align:center;margin-top:12px}
+.pending-status{background:#34445b;color:#fff;padding:10px;border-radius:7px;text-align:center;margin-top:12px}
 @media(max-width:600px){main{padding:10px}.panel{padding:13px}.number-grid{gap:4px}.number{padding:9px 0;font-size:12px}}
 @media print{
 body *{visibility:hidden!important}
@@ -66,92 +69,88 @@ body *{visibility:hidden!important}
 <body>
 
 <header>
-  <div>
-    <div class="brand">NEXORA</div>
-    <div class="subtitle">CASHIER PANEL</div>
-  </div>
-  <button id="logoutBtn" class="red-btn hidden">Logout</button>
+<div>
+<div class="brand">NEXORA</div>
+<div class="subtitle">CASHIER PANEL</div>
+</div>
+<button id="logoutBtn" class="red-btn hidden">Logout</button>
 </header>
 
 <div id="loginSection" class="login-box panel">
-  <h2>Cashier Login</h2>
-  <label>Email</label>
-  <input id="email" type="email" placeholder="Cashier email">
-  <label>Password</label>
-  <input id="password" type="password" placeholder="Password">
-  <button id="loginBtn" class="gold-btn" style="width:100%;margin-top:16px">LOGIN</button>
-  <div id="loginMessage" class="message error"></div>
+<h2>Cashier Login</h2>
+<label>Email</label>
+<input id="email" type="email" placeholder="Cashier email">
+<label>Password</label>
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn" class="gold-btn" style="width:100%;margin-top:16px">LOGIN</button>
+<div id="loginMessage" class="message error"></div>
 </div>
 
 <main id="appSection" class="hidden">
 
-  <section class="panel">
-    <h2>Cashier Overview</h2>
-    <div class="stats">
-      <div class="stat"><small>My Tickets</small><strong id="ticketCount">0</strong></div>
-      <div class="stat"><small>My Collection</small><strong id="totalCollection">0 ETB</strong></div>
-    </div>
-  </section>
+<section class="panel">
+<h2>Cashier Overview</h2>
+<div class="stats">
+<div class="stat"><small>My Tickets</small><strong id="ticketCount">0</strong></div>
+<div class="stat"><small>My Collection</small><strong id="totalCollection">0 ETB</strong></div>
+</div>
+</section>
 
-  <section class="panel">
-    <h2>Game Management</h2>
-    <label>New Game Name</label>
-    <input id="gameNameInput" placeholder="Example: NEXORA GAME 002">
-    <button id="createGameBtn" class="gold-btn" style="width:100%;margin-top:14px">CREATE GAME</button>
-    <div id="sessionMessage" class="message"></div>
-    <div id="sessionList"></div>
-  </section>
+<section class="panel">
+<h2>Game Management</h2>
+<label>New Game Name</label>
+<input id="gameNameInput" placeholder="Example: NEXORA GAME 002">
+<button id="createGameBtn" class="gold-btn" style="width:100%;margin-top:14px">CREATE GAME</button>
+<div id="sessionMessage" class="message"></div>
+<div id="sessionList"></div>
+</section>
 
-  <section class="panel">
-    <h2>Register New Ticket</h2>
-    <label>Select Open Game</label>
-    <select id="activeSessionSelect">
-      <option value="">No open game available</option>
-    </select>
+<section class="panel">
+<h2>Register New Ticket</h2>
+<label>Select Open Game</label>
+<select id="activeSessionSelect">
+<option value="">No open game available</option>
+</select>
+<label>Ticket Stake (ETB) — Minimum 20 ETB</label>
+<input id="stakeInput" type="number" min="20" step="1" value="20">
+<label>Select Exactly 3 Numbers (1–80)</label>
+<div id="numberGrid" class="number-grid"></div>
+<div class="selection-info">
+Selected: <strong id="selectedNumbers">None</strong>
+<span id="selectedCount">(0/3)</span>
+</div>
+<button id="registerBtn" class="gold-btn" style="width:100%;margin-top:18px" disabled>REGISTER TICKET</button>
+<div id="registerMessage" class="message"></div>
 
-    <label>Ticket Stake (ETB) — Minimum 20 ETB</label>
-    <input id="stakeInput" type="number" min="20" step="1" value="20">
+<div id="ticketResult" class="hidden">
+<div class="ticket-result">
+<div class="ticket-brand">NEXORA</div>
+<div class="ticket-subtitle">NUMBER DRAW GAMING SYSTEM</div>
+<div style="text-align:center;font-size:13px">OFFICIAL TICKET</div>
+<div class="ticket-id" id="printedTicketId"></div>
+<div class="ticket-numbers" id="printedNumbers"></div>
+<div class="ticket-detail">
+<div style="display:flex;justify-content:space-between">
+<span>Ticket Stake</span><strong id="printedStake"></strong>
+</div>
+<div style="display:flex;justify-content:space-between;margin-top:8px">
+<span>Status</span><strong>REGISTERED</strong>
+</div>
+</div>
+<div class="ticket-footer">Keep this ticket safe. Ticket ID is required for verification.<br><br>Created By NEXORA</div>
+</div>
+<button id="printBtn" class="gold-btn no-print" style="width:100%;margin-top:12px">PRINT TICKET</button>
+</div>
+</section>
 
-    <label>Select Exactly 3 Numbers (1–80)</label>
-    <div id="numberGrid" class="number-grid"></div>
-
-    <div class="selection-info">
-      Selected: <strong id="selectedNumbers">None</strong>
-      <span id="selectedCount">(0/3)</span>
-    </div>
-
-    <button id="registerBtn" class="gold-btn" style="width:100%;margin-top:18px" disabled>REGISTER TICKET</button>
-    <div id="registerMessage" class="message"></div>
-
-    <div id="ticketResult" class="hidden">
-      <div class="ticket-result">
-        <div class="ticket-brand">NEXORA</div>
-        <div class="ticket-subtitle">NUMBER DRAW GAMING SYSTEM</div>
-        <div style="text-align:center;font-size:13px">OFFICIAL TICKET</div>
-        <div class="ticket-id" id="printedTicketId"></div>
-        <div class="ticket-numbers" id="printedNumbers"></div>
-        <div class="ticket-detail">
-          <div style="display:flex;justify-content:space-between">
-            <span>Ticket Stake</span><strong id="printedStake"></strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;margin-top:8px">
-            <span>Status</span><strong>REGISTERED</strong>
-          </div>
-        </div>
-        <div class="ticket-footer">Keep this ticket safe. Ticket ID is required for verification.<br><br>Created By NEXORA</div>
-      </div>
-      <button id="printBtn" class="gold-btn no-print" style="width:100%;margin-top:12px">PRINT TICKET</button>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>Verify Ticket</h2>
-    <div style="display:flex;gap:10px">
-      <input id="verifyInput" placeholder="Example: DG-0001">
-      <button id="verifyBtn" class="gold-btn">VERIFY</button>
-    </div>
-    <div id="verifyResult"></div>
-  </section>
+<section class="panel">
+<h2>Verify Ticket</h2>
+<div style="display:flex;gap:10px">
+<input id="verifyInput" placeholder="Example: DG-0001">
+<button id="verifyBtn" class="gold-btn">VERIFY</button>
+</div>
+<div id="verifyResult"></div>
+</section>
 </main>
 
 <script type="module">
@@ -170,7 +169,6 @@ let selectedNumbers=[];
 let activeSessionId="";
 let sessionsUnsubscribe=null;
 let ticketsUnsubscribe=null;
-let latestTicket=null;
 let allSessions=[];
 
 $("stakeInput").value=localStorage.getItem("nexoraCashierStake")||"20";
@@ -230,26 +228,19 @@ async function verifyCashier(user){
 async function createGame(){
  hideMessage("sessionMessage");
  const name=$("gameNameInput").value.trim();
- if(!name){
-  showMessage("sessionMessage","Enter a game name.");
-  return;
- }
+ if(!name){showMessage("sessionMessage","Enter a game name.");return;}
  $("createGameBtn").disabled=true;
  $("createGameBtn").textContent="CREATING...";
  try{
   const ref=await addDoc(collection(db,"gameSessions"),{
-   name:name,
-   status:"open",
-   createdAt:serverTimestamp(),
-   createdBy:currentUser.uid,
-   createdByRole:"cashier"
+   name,status:"open",createdAt:serverTimestamp(),
+   createdBy:currentUser.uid,createdByRole:"cashier"
   });
   $("gameNameInput").value="";
   showMessage("sessionMessage","Game created and opened successfully.","success");
   activeSessionId=ref.id;
- }catch(error){
-  showMessage("sessionMessage",error.message);
- }finally{
+ }catch(error){showMessage("sessionMessage",error.message);}
+ finally{
   $("createGameBtn").disabled=false;
   $("createGameBtn").textContent="CREATE GAME";
  }
@@ -258,32 +249,94 @@ async function createGame(){
 async function changeGameStatus(sessionId,newStatus){
  const session=allSessions.find(s=>s.id===sessionId);
  if(!session)return;
-
  if(session.createdBy!==currentUser.uid){
   showMessage("sessionMessage","You can only manage games created by your account.");
   return;
  }
+ if(session.gameStatus&&session.gameStatus!=="ready"){
+  showMessage("sessionMessage","A started game cannot be reopened.");
+  return;
+ }
  if(newStatus==="open"&&session.winnerTicketId){
-  showMessage("sessionMessage","This game already has a selected winning ticket and cannot be reopened.");
+  showMessage("sessionMessage","This game already has a selected winning ticket.");
   return;
  }
  const action=newStatus==="closed"?"close ticket registration":"reopen this game";
  if(!confirm("Are you sure you want to "+action+"?"))return;
-
  try{
   await updateDoc(doc(db,"gameSessions",sessionId),{
    status:newStatus,
-   ...(newStatus==="closed"?{
-    closedAt:serverTimestamp(),
-    closedBy:currentUser.uid
-   }:{
-    reopenedAt:serverTimestamp(),
-    reopenedBy:currentUser.uid
-   })
+   ...(newStatus==="closed"?{closedAt:serverTimestamp(),closedBy:currentUser.uid}:{reopenedAt:serverTimestamp(),reopenedBy:currentUser.uid})
   });
   showMessage("sessionMessage",newStatus==="closed"?"Game registration closed.":"Game reopened successfully.","success");
+ }catch(error){showMessage("sessionMessage",error.message);}
+}
+
+async function startGame(sessionId){
+ const session=allSessions.find(s=>s.id===sessionId);
+ if(!session)return;
+ if(session.createdBy!==currentUser.uid){
+  showMessage("sessionMessage","Only the session owner can start this game.");
+  return;
+ }
+ if(session.gameStatus==="running"||session.gameStatus==="paused"||session.gameStatus==="finished"){
+  showMessage("sessionMessage","This game has already started.");
+  return;
+ }
+ if(!confirm("Start this game now? Ticket registration will close automatically."))return;
+
+ const button=document.querySelector('[data-start="'+sessionId+'"]');
+ if(button){button.disabled=true;button.textContent="STARTING...";}
+
+ try{
+  await runTransaction(db,async transaction=>{
+   const sessionRef=doc(db,"gameSessions",sessionId);
+   const sessionSnap=await transaction.get(sessionRef);
+   if(!sessionSnap.exists())throw new Error("Game session not found.");
+
+   const current=sessionSnap.data();
+   if(current.gameStatus==="running"||current.gameStatus==="paused"||current.gameStatus==="finished"){
+    throw new Error("This game has already started.");
+   }
+
+   const ticketsQuery=query(collection(db,"tickets"),where("sessionId","==",sessionId));
+   const ticketSnap=await transaction.get(ticketsQuery);
+   if(ticketSnap.empty)throw new Error("There are no registered tickets in this game.");
+
+   let winnerId=current.winnerTicketId||"";
+   let method="ADMIN SELECTION";
+
+   if(winnerId){
+    const selectedExists=ticketSnap.docs.some(d=>d.id===winnerId);
+    if(!selectedExists)throw new Error("The Admin-selected ticket was not found in this game.");
+   }else{
+    method="SYSTEM SELECTION";
+    const candidates=ticketSnap.docs;
+    const chosen=candidates[Math.floor(Math.random()*candidates.length)];
+    winnerId=chosen.id;
+   }
+
+   transaction.update(sessionRef,{
+    status:"closed",
+    closedAt:current.closedAt||serverTimestamp(),
+    closedBy:current.closedBy||currentUser.uid,
+    gameStatus:"running",
+    winnerTicketId:winnerId,
+    winnerSelectionMethod:method,
+    winnerSelectionStatus:"selected",
+    systemSelectedAt:method==="SYSTEM SELECTION"?serverTimestamp():(current.systemSelectedAt||null),
+    startedAt:serverTimestamp(),
+    startedBy:currentUser.uid,
+    gameRun:Number(current.gameRun||0)+1,
+    drawnNumbers:[]
+   });
+  });
+
+  showMessage("sessionMessage","Game started successfully.","success");
  }catch(error){
   showMessage("sessionMessage",error.message);
+ }finally{
+  renderSessions();
  }
 }
 
@@ -291,7 +344,7 @@ function renderSessions(){
  const list=$("sessionList");
  const select=$("activeSessionSelect");
  const previous=activeSessionId;
- const openSessions=allSessions.filter(s=>s.status==="open");
+ const openSessions=allSessions.filter(s=>s.status==="open"&&(!s.gameStatus||s.gameStatus==="ready"));
 
  select.innerHTML="";
  if(openSessions.length===0){
@@ -315,29 +368,30 @@ function renderSessions(){
   allSessions.forEach(s=>{
    const isOpen=s.status==="open";
    const isOwner=s.createdBy===currentUser.uid;
-   const statusClass=isOpen?"status-open":"status-closed";
+   const started=["running","paused","finished"].includes(s.gameStatus);
    const card=document.createElement("div");
    card.className="session-card";
-   const statusText=isOpen?"OPEN":"CLOSED";
+   const statusText=started?(s.gameStatus||"READY").toUpperCase():(isOpen?"OPEN":"CLOSED");
+   const statusClass=isOpen&&!started?"status-open":"status-closed";
    let actions="";
-   if(isOwner){
-    actions=isOpen
-     ?'<button class="red-btn close-game">CLOSE REGISTRATION</button>'
-     :(s.winnerTicketId
-       ?'<button class="blue-btn" disabled>WINNER ALREADY SELECTED</button>'
-       :'<button class="gold-btn reopen-game">REOPEN GAME</button>');
+   if(isOwner&&!started){
+    actions='<button class="gold-btn start-game" data-start="'+escapeHTML(s.id)+'">START GAME</button>';
+    actions+=isOpen?'<button class="red-btn close-game">CLOSE REGISTRATION</button>':(s.winnerTicketId?'':'<button class="blue-btn reopen-game">REOPEN GAME</button>');
    }
    card.innerHTML=`
     <div class="session-head">
      <strong>${escapeHTML(s.name||s.id)}</strong>
-     <span class="session-status ${statusClass}">${statusText}</span>
+     <span class="session-status ${statusClass}">${escapeHTML(statusText)}</span>
     </div>
     <div style="font-size:12px;color:#9DAABD;margin-top:8px">Game ID: ${escapeHTML(s.id)}</div>
     ${s.winnerTicketId?'<div style="color:#D2AF73;margin-top:8px">Winning Ticket: '+escapeHTML(s.winnerTicketId)+'</div>':''}
+    ${s.winnerSelectionMethod?'<div style="color:#D2AF73;margin-top:6px">'+escapeHTML(s.winnerSelectionMethod)+'</div>':''}
     ${actions?'<div class="session-actions">'+actions+'</div>':''}
    `;
+   const start=card.querySelector(".start-game");
    const close=card.querySelector(".close-game");
    const reopen=card.querySelector(".reopen-game");
+   if(start)start.addEventListener("click",()=>startGame(s.id));
    if(close)close.addEventListener("click",()=>changeGameStatus(s.id,"closed"));
    if(reopen)reopen.addEventListener("click",()=>changeGameStatus(s.id,"open"));
    list.appendChild(card);
@@ -350,11 +404,7 @@ function listenSessions(){
  if(sessionsUnsubscribe)sessionsUnsubscribe();
  sessionsUnsubscribe=onSnapshot(collection(db,"gameSessions"),snapshot=>{
   allSessions=snapshot.docs.map(d=>({id:d.id,...d.data()}));
-  allSessions.sort((a,b)=>{
-   const at=a.createdAt?.toMillis?.()||0;
-   const bt=b.createdAt?.toMillis?.()||0;
-   return bt-at;
-  });
+  allSessions.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
   renderSessions();
  },error=>showMessage("sessionMessage",error.message));
 }
@@ -371,7 +421,6 @@ function listenTickets(){
 }
 
 function displayTicket(ticket){
- latestTicket=ticket;
  $("printedTicketId").textContent=ticket.ticketId;
  $("printedNumbers").innerHTML=ticket.numbers.map(n=>'<div class="ticket-number">'+String(n).padStart(2,"0")+'</div>').join("");
  $("printedStake").textContent=Number(ticket.stake).toLocaleString()+" ETB";
@@ -382,25 +431,20 @@ async function registerTicket(){
  hideMessage("registerMessage");
  const stake=Number($("stakeInput").value);
  if(!Number.isInteger(stake)||stake<20){
-  showMessage("registerMessage","Minimum ticket stake is 20 ETB.");
-  return;
+  showMessage("registerMessage","Minimum ticket stake is 20 ETB.");return;
  }
  if(selectedNumbers.length!==3){
-  showMessage("registerMessage","Select exactly 3 different numbers.");
-  return;
+  showMessage("registerMessage","Select exactly 3 different numbers.");return;
  }
  if(!activeSessionId){
-  showMessage("registerMessage","Select an open game session.");
-  return;
+  showMessage("registerMessage","Select an open game session.");return;
  }
-
  const sessionId=activeSessionId;
  const numbers=[...selectedNumbers].sort((a,b)=>a-b);
  const combination=numbers.join("-");
  const combinationId=sessionId+"_"+combination;
  $("registerBtn").disabled=true;
  $("registerBtn").textContent="REGISTERING...";
-
  try{
   const ticketId=await runTransaction(db,async transaction=>{
    const counterRef=doc(db,"systemCounters","tickets");
@@ -409,68 +453,105 @@ async function registerTicket(){
    const counterSnap=await transaction.get(counterRef);
    const sessionSnap=await transaction.get(sessionRef);
    const combinationSnap=await transaction.get(combinationRef);
-
    if(!counterSnap.exists())throw new Error("Ticket counter is not configured.");
-   if(!sessionSnap.exists()||sessionSnap.data().status!=="open")throw new Error("Ticket registration is closed.");
+   if(!sessionSnap.exists()||sessionSnap.data().status!=="open"||sessionSnap.data().gameStatus==="running")throw new Error("Ticket registration is closed.");
    if(combinationSnap.exists())throw new Error("This exact 3-number combination is already registered.");
-
    const next=Number(counterSnap.data().lastNumber||0)+1;
    if(next>9999)throw new Error("Ticket ID limit reached.");
    const newId="DG-"+String(next).padStart(4,"0");
    const ticketRef=doc(db,"tickets",newId);
-
    transaction.update(counterRef,{lastNumber:next});
    transaction.set(ticketRef,{
     ticketId:newId,numbers,combination,combinationId,stake,
     sessionId,cashierUid:currentUser.uid,status:"registered",
-    createdAt:serverTimestamp()
+    payoutStatus:"unpaid",createdAt:serverTimestamp()
    });
    transaction.set(combinationRef,{
-    ticketId:newId,sessionId,cashierUid:currentUser.uid,
-    createdAt:serverTimestamp()
+    ticketId:newId,sessionId,cashierUid:currentUser.uid,createdAt:serverTimestamp()
    });
    return newId;
   });
-
   displayTicket({ticketId,numbers,stake});
   showMessage("registerMessage","Ticket registered successfully: "+ticketId,"success");
   selectedNumbers=[];
   updateSelection();
- }catch(error){
-  showMessage("registerMessage",error.message);
- }finally{
+ }catch(error){showMessage("registerMessage",error.message);}
+ finally{
   $("registerBtn").textContent="REGISTER TICKET";
   updateSelection();
+ }
+}
+
+async function payWinningTicket(ticketId){
+ if(!confirm("Confirm payment for "+ticketId+"? This action cannot be repeated."))return;
+ const payButton=$("payWinningBtn");
+ if(payButton){payButton.disabled=true;payButton.textContent="PROCESSING...";}
+ try{
+  await runTransaction(db,async transaction=>{
+   const ticketRef=doc(db,"tickets",ticketId);
+   const ticketSnap=await transaction.get(ticketRef);
+   if(!ticketSnap.exists())throw new Error("Ticket not found.");
+   const ticket=ticketSnap.data();
+   const sessionRef=doc(db,"gameSessions",ticket.sessionId);
+   const sessionSnap=await transaction.get(sessionRef);
+   if(!sessionSnap.exists())throw new Error("Game session not found.");
+   const session=sessionSnap.data();
+   if(session.gameStatus!=="finished")throw new Error("The game has not finished yet.");
+   if(session.winnerTicketId!==ticketId)throw new Error("This ticket is not the winning ticket.");
+   if(ticket.payoutStatus==="paid")throw new Error("This ticket has already been paid.");
+   transaction.update(ticketRef,{
+    payoutStatus:"paid",
+    paidAt:serverTimestamp(),
+    paidBy:currentUser.uid
+   });
+  });
+  showMessage("sessionMessage","Payment recorded successfully for "+ticketId,"success");
+  await verifyTicket();
+ }catch(error){
+  $("verifyResult").innerHTML='<div class="message error" style="display:block">'+escapeHTML(error.message)+'</div>';
+ }finally{
+  if(payButton){payButton.disabled=false;payButton.textContent="PAY";}
  }
 }
 
 async function verifyTicket(){
  const ticketId=$("verifyInput").value.trim().toUpperCase();
  if(!/^DG-\d{4}$/.test(ticketId)){
-  $("verifyResult").innerHTML='<div class="message error" style="display:block">Enter a valid Ticket ID.</div>';
-  return;
+  $("verifyResult").innerHTML='<div class="message error" style="display:block">Enter a valid Ticket ID.</div>';return;
  }
  $("verifyBtn").disabled=true;
  try{
   const snap=await getDoc(doc(db,"tickets",ticketId));
   if(!snap.exists()){
-   $("verifyResult").innerHTML='<div class="message error" style="display:block">Ticket not found.</div>';
-   return;
+   $("verifyResult").innerHTML='<div class="message error" style="display:block">Ticket not found.</div>';return;
   }
   const t=snap.data();
+  const sessionSnap=await getDoc(doc(db,"gameSessions",t.sessionId));
+  const session=sessionSnap.exists()?sessionSnap.data():{};
+  let resultHTML="";
+  if(t.payoutStatus==="paid"){
+   resultHTML='<div class="paid-status">PAID — PAYMENT COMPLETED</div>';
+  }else if(session.gameStatus==="finished"&&session.winnerTicketId===ticketId){
+   resultHTML='<div class="win-status">WIN — WINNING TICKET</div><button id="payWinningBtn" class="gold-btn" style="width:100%;margin-top:12px">PAY</button>';
+  }else if(session.gameStatus==="finished"){
+   resultHTML='<div class="pending-status">NOT A WINNER</div>';
+  }else{
+   resultHTML='<div class="pending-status">GAME NOT FINISHED — WAIT FOR RESULT</div>';
+  }
   $("verifyResult").innerHTML=`
    <div class="ticket-result">
     <div class="ticket-brand">NEXORA</div>
     <div class="ticket-id">${escapeHTML(t.ticketId)}</div>
     <div class="ticket-numbers">${t.numbers.map(n=>'<div class="ticket-number">'+String(n).padStart(2,"0")+'</div>').join("")}</div>
     <strong>${Number(t.stake).toLocaleString()} ETB</strong>
-    <p>Status: ${escapeHTML(t.status||"registered")}</p>
+    <p>Ticket Status: ${escapeHTML(t.status||"registered")}</p>
+    ${resultHTML}
    </div>`;
+  const pay=$("payWinningBtn");
+  if(pay)pay.addEventListener("click",()=>payWinningTicket(ticketId));
  }catch(error){
   $("verifyResult").innerHTML='<div class="message error" style="display:block">'+escapeHTML(error.message)+'</div>';
- }finally{
-  $("verifyBtn").disabled=false;
- }
+ }finally{$("verifyBtn").disabled=false;}
 }
 
 $("loginBtn").addEventListener("click",async()=>{
@@ -518,9 +599,7 @@ onAuthStateChanged(auth,async user=>{
   $("logoutBtn").classList.remove("hidden");
   listenSessions();
   listenTickets();
- }catch(error){
-  showMessage("loginMessage",error.message);
- }
+ }catch(error){showMessage("loginMessage",error.message);}
 });
 </script>
 </body>
