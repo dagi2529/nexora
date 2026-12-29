@@ -291,7 +291,7 @@ footer{
       <div class="panel winner-box" style="grid-column:1/-1">
         <h3>WINNER ANNOUNCEMENT</h3>
         <strong id="winnerTitle">WAITING FOR RESULT</strong>
-        <p id="winnerDetails">Winner and ticket details will appear here.</p>
+        <p id="winnerDetails">Winner details will appear after the game ends.</p>
       </div>
 
     </aside>
@@ -384,8 +384,10 @@ function updateDisplay(session){
   document.getElementById("gameStatus").textContent=statusText;
   document.getElementById("gameStatusText").textContent=statusDescription;
 
-  document.getElementById("selectionMethod").textContent =
-    session.winnerSelectionMethod || "NOT SELECTED";
+  // Show selection method, but never reveal the winner ticket ID early.
+  const method = session.winnerSelectionMethod || "NOT SELECTED";
+
+  document.getElementById("selectionMethod").textContent = method;
 
   const pool = Number(session.prizePool || 0);
 
@@ -396,19 +398,24 @@ function updateDisplay(session){
 
   const winnerId = session.winnerTicketId || "";
 
-  if(winnerId && status==="finished"){
+  // Winner ID is displayed ONLY after the game has finished.
+  if(status==="finished" && winnerId){
     document.getElementById("winnerTitle").textContent="WINNER!";
     document.getElementById("winnerDetails").textContent =
       "Ticket ID: "+winnerId+
       (pool>0 ? " | Prize: "+pool.toLocaleString("en-US")+" ETB" : "");
-  }else if(winnerId){
-    document.getElementById("winnerTitle").textContent="WINNER SELECTED";
+  }else if(status==="finished"){
+    document.getElementById("winnerTitle").textContent="GAME FINISHED";
     document.getElementById("winnerDetails").textContent =
-      "Ticket ID: "+winnerId+" | Waiting for game result.";
+      "Game completed. Winner information is unavailable.";
+  }else if(status==="running"){
+    document.getElementById("winnerTitle").textContent="DRAW IN PROGRESS";
+    document.getElementById("winnerDetails").textContent =
+      "The winner will be announced after the final draw.";
   }else{
     document.getElementById("winnerTitle").textContent="WAITING FOR RESULT";
     document.getElementById("winnerDetails").textContent =
-      "Winner and ticket details will appear here.";
+      "Winner will be announced after the game ends.";
   }
 
   document.getElementById("systemStatus").textContent =
