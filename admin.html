@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NEXORA | Admin Dashboard</title>
-
 <style>
 :root{
 --navy:#101D32;--panel:#192942;--gold:#D2AF73;
@@ -61,9 +60,11 @@ h1{font-size:25px}
 .status-open{background:#164936;color:#65E3A8}
 .status-closed{background:#49333A;color:#FF9BA3}
 .status-selected{background:#3e3524;color:var(--gold)}
+.status-paused{background:#49333A;color:#FF9BA3}
 .session-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
-.close-btn{background:#49333A;color:#FF9BA3}
-.select-btn{background:var(--gold);color:var(--navy)}
+.close-btn,.stop-btn{background:#49333A;color:#FF9BA3}
+.select-btn,.resume-btn{background:var(--gold);color:var(--navy)}
+.restart-btn{background:#354962;color:white}
 .winner-box{margin-top:15px;padding:15px;background:#192942;border:1px solid #8a7043;border-radius:9px}
 .winner-box h3{font-size:14px;color:var(--gold);margin-bottom:10px}
 .winner-box select{margin-bottom:12px}
@@ -86,7 +87,6 @@ footer{color:#718096;text-align:center;padding:25px;font-size:12px}
 @media(max-width:420px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
 
 <section class="login-wrap" id="loginScreen">
@@ -190,24 +190,24 @@ Game sessions and winning ticket selection are stored in Cloud Firestore.
 <script type="module">
 const $ = id => document.getElementById(id);
 
-const loginScreen = $("loginScreen");
-const dashboard = $("dashboard");
-const loginForm = $("loginForm");
-const loginButton = $("loginButton");
-const loginMessage = $("loginMessage");
-const sessionForm = $("sessionForm");
-const sessionMessage = $("sessionMessage");
-const createSessionButton = $("createSessionButton");
-const sessionList = $("sessionList");
+const loginScreen=$("loginScreen");
+const dashboard=$("dashboard");
+const loginForm=$("loginForm");
+const loginButton=$("loginButton");
+const loginMessage=$("loginMessage");
+const sessionForm=$("sessionForm");
+const sessionMessage=$("sessionMessage");
+const createSessionButton=$("createSessionButton");
+const sessionList=$("sessionList");
 
-let currentUser = null;
-let firestoreModules = null;
-let stopSessionListener = null;
+let currentUser=null;
+let firestoreModules=null;
+let stopSessionListener=null;
 
 function showLogin(message=""){
   dashboard.classList.add("hidden");
   loginScreen.classList.remove("hidden");
-  loginMessage.textContent = message;
+  loginMessage.textContent=message;
 }
 
 function showDashboard(){
@@ -216,23 +216,32 @@ function showDashboard(){
 }
 
 function showSessionMessage(message,success=false){
-  sessionMessage.textContent = message;
-  sessionMessage.style.color = success ? "#45C58A" : "#ff9b9b";
+  sessionMessage.textContent=message;
+  sessionMessage.style.color=success?"#45C58A":"#ff9b9b";
 }
 
 function formatDate(timestamp){
-  if(!timestamp || typeof timestamp.toDate !== "function") return "Date unavailable";
+  if(!timestamp||typeof timestamp.toDate!=="function")return "Date unavailable";
   return timestamp.toDate().toLocaleString();
 }
 
 function updateCounters(sessions){
-  $("totalSessions").textContent = sessions.length;
-  $("openSessions").textContent = sessions.filter(s=>s.status==="open").length;
-  $("closedSessions").textContent = sessions.filter(s=>s.status!=="open").length;
+  $("totalSessions").textContent=sessions.length;
+  $("openSessions").textContent=sessions.filter(s=>s.status==="open").length;
+  $("closedSessions").textContent=sessions.filter(s=>s.status!=="open").length;
+}
+
+function addActionButton(container,text,className,handler){
+  const button=document.createElement("button");
+  button.className=className;
+  button.textContent=text;
+  button.addEventListener("click",()=>handler(button));
+  container.appendChild(button);
+  return button;
 }
 
 function renderSessions(snapshot){
-  const sessions = [];
+  const sessions=[];
   snapshot.forEach(item=>sessions.push({id:item.id,...item.data()}));
 
   updateCounters(sessions);
@@ -274,34 +283,65 @@ function renderSessions(snapshot){
     if(session.status==="open"){
       const actions=document.createElement("div");
       actions.className="session-actions";
-      const closeButton=document.createElement("button");
-      closeButton.className="close-btn";
-      closeButton.textContent="Close Ticket Registration";
-      closeButton.addEventListener("click",()=>closeSession(session.id,closeButton));
-      actions.appendChild(closeButton);
+      addActionButton(actions,"Close Ticket Registration","close-btn",
+        button=>closeSession(session.id,button));
       card.appendChild(actions);
     }else{
       if(session.winnerTicketId){
         const selected=document.createElement("div");
         selected.className="winner-box";
+
         const heading=document.createElement("h3");
         heading.textContent="WINNING TICKET SELECTED";
+
         const ticketId=document.createElement("div");
         ticketId.className="winner-id";
         ticketId.textContent=session.winnerTicketId;
+
         const details=document.createElement("div");
         details.className="winner-label";
         details.textContent="Selected: "+formatDate(session.winnerSelectedAt);
+
         selected.append(heading,ticketId,details);
         card.appendChild(selected);
+
+        const gameStatus=session.gameStatus||"ready";
+        const gameInfo=document.createElement("div");
+        gameInfo.className="session-info";
+        gameInfo.textContent="Game Status: "+gameStatus.toUpperCase();
+        card.appendChild(gameInfo);
+
+        const actions=document.createElement("div");
+        actions.className="session-actions";
+
+        if(gameStatus==="running"){
+          addActionButton(actions,"STOP GAME","stop-btn",
+            button=>controlGame(session,"stop",button));
+        }
+
+        if(gameStatus==="paused"){
+          addActionButton(actions,"RESUME GAME","resume-btn",
+            button=>controlGame(session,"resume",button));
+        }
+
+        if(gameStatus==="running"||gameStatus==="paused"){
+          addActionButton(actions,"RESTART GAME","restart-btn",
+            button=>controlGame(session,"restart",button));
+        }
+
+        if(gameStatus==="ready"){
+          const note=document.createElement("p");
+          note.className="small-note";
+          note.textContent="Waiting for Cashier to start the game.";
+          card.appendChild(note);
+        }
+
+        card.appendChild(actions);
       }else{
         const actions=document.createElement("div");
         actions.className="session-actions";
-        const selectButton=document.createElement("button");
-        selectButton.className="select-btn";
-        selectButton.textContent="Select Winning Ticket";
-        selectButton.addEventListener("click",()=>showTicketSelection(session,card,selectButton));
-        actions.appendChild(selectButton);
+        addActionButton(actions,"Select Winning Ticket","select-btn",
+          button=>showTicketSelection(session,card,button));
         card.appendChild(actions);
       }
     }
@@ -310,9 +350,83 @@ function renderSessions(snapshot){
   });
 }
 
-async function closeSession(sessionId,button){
+async function controlGame(session,action,button){
   if(!currentUser)return;
 
+  const messages={
+    stop:"Stop this game now?",
+    resume:"Resume this game?",
+    restart:"Restart this game from the beginning? The previous run will be preserved in game history."
+  };
+
+  if(!confirm(messages[action]))return;
+
+  button.disabled=true;
+  button.textContent="Please wait...";
+
+  try{
+    const {doc,getDoc,updateDoc,serverTimestamp,arrayUnion,db}=firestoreModules;
+    const sessionRef=doc(db,"gameSessions",session.id);
+    const snap=await getDoc(sessionRef);
+
+    if(!snap.exists())throw new Error("Game session not found.");
+
+    const data=snap.data();
+
+    if(!data.winnerTicketId)throw new Error("Winning ticket must be selected first.");
+    if(data.status!=="closed")throw new Error("Ticket registration must be closed first.");
+
+    const now=serverTimestamp();
+    const base={
+      adminControlAt:now,
+      adminControlBy:currentUser.uid,
+      adminControlAction:action
+    };
+
+    if(action==="stop"){
+      if(data.gameStatus!=="running")throw new Error("Only a running game can be stopped.");
+      await updateDoc(sessionRef,{...base,gameStatus:"paused",pausedAt:now,pausedBy:currentUser.uid});
+    }
+
+    if(action==="resume"){
+      if(data.gameStatus!=="paused")throw new Error("Only a paused game can be resumed.");
+      await updateDoc(sessionRef,{...base,gameStatus:"running",resumedAt:now,resumedBy:currentUser.uid});
+    }
+
+    if(action==="restart"){
+      if(data.gameStatus!=="running"&&data.gameStatus!=="paused")
+        throw new Error("Game must be running or paused before restart.");
+
+      const oldRun={
+        gameRun:data.gameRun||1,
+        gameStatus:data.gameStatus,
+        drawnNumbers:data.drawnNumbers||[],
+        winnerTicketId:data.winnerTicketId,
+        archivedAt:new Date().toISOString(),
+        archivedBy:currentUser.uid
+      };
+
+      await updateDoc(sessionRef,{
+        ...base,
+        gameHistory:arrayUnion(oldRun),
+        gameRun:(data.gameRun||1)+1,
+        gameStatus:"running",
+        drawnNumbers:[],
+        restartedAt:now,
+        restartedBy:currentUser.uid
+      });
+    }
+
+    alert(action.toUpperCase()+" completed successfully.");
+  }catch(error){
+    alert("Could not "+action+" game: "+error.message);
+    button.disabled=false;
+    button.textContent=action==="stop"?"STOP GAME":action==="resume"?"RESUME GAME":"RESTART GAME";
+  }
+}
+
+async function closeSession(sessionId,button){
+  if(!currentUser)return;
   if(!confirm("Close ticket registration for this game session?"))return;
 
   button.disabled=true;
@@ -338,12 +452,7 @@ async function showTicketSelection(session,card,button){
 
   try{
     const {collection,query,where,getDocs,db}=firestoreModules;
-
-    const ticketQuery=query(
-      collection(db,"tickets"),
-      where("sessionId","==",session.id)
-    );
-
+    const ticketQuery=query(collection(db,"tickets"),where("sessionId","==",session.id));
     const ticketSnapshot=await getDocs(ticketQuery);
 
     if(ticketSnapshot.empty){
@@ -354,7 +463,6 @@ async function showTicketSelection(session,card,button){
     }
 
     const tickets=ticketSnapshot.docs.map(item=>item.data());
-
     const box=document.createElement("div");
     box.className="winner-box";
 
@@ -365,7 +473,6 @@ async function showTicketSelection(session,card,button){
     label.textContent="Choose one registered ticket";
 
     const select=document.createElement("select");
-
     const placeholder=document.createElement("option");
     placeholder.value="";
     placeholder.textContent="Select Ticket ID";
@@ -385,10 +492,7 @@ async function showTicketSelection(session,card,button){
     saveButton.textContent="CONFIRM WINNING TICKET";
     saveButton.disabled=true;
 
-    select.addEventListener("change",()=>{
-      saveButton.disabled=!select.value;
-    });
-
+    select.addEventListener("change",()=>saveButton.disabled=!select.value);
     saveButton.addEventListener("click",()=>saveWinningTicket(session,select.value,saveButton));
 
     const cancelButton=document.createElement("button");
@@ -403,7 +507,6 @@ async function showTicketSelection(session,card,button){
     const actions=document.createElement("div");
     actions.className="session-actions";
     actions.append(saveButton,cancelButton);
-
     box.append(heading,label,select,actions);
     card.appendChild(box);
     button.textContent="Selection Opened";
@@ -429,14 +532,12 @@ async function saveWinningTicket(session,ticketId,button){
     const sessionSnap=await getDoc(sessionRef);
 
     if(!sessionSnap.exists())throw new Error("Game session not found.");
-
     const sessionData=sessionSnap.data();
 
     if(sessionData.status!=="closed")throw new Error("Ticket registration must be closed first.");
     if(sessionData.winnerTicketId)throw new Error("A winning ticket has already been selected.");
 
     const ticketSnap=await getDoc(doc(db,"tickets",ticketId));
-
     if(!ticketSnap.exists())throw new Error("Selected ticket no longer exists.");
     if(ticketSnap.data().sessionId!==session.id)throw new Error("Ticket does not belong to this game session.");
 
@@ -444,11 +545,11 @@ async function saveWinningTicket(session,ticketId,button){
       winnerTicketId:ticketId,
       winnerSelectedAt:serverTimestamp(),
       winnerSelectedBy:currentUser.uid,
-      winnerSelectionStatus:"selected"
+      winnerSelectionStatus:"selected",
+      winnerSelectionMethod:"ADMIN SELECTION"
     });
 
     alert("Winning ticket selection saved: "+ticketId);
-
   }catch(error){
     alert("Could not save winning ticket: "+error.message);
     button.disabled=false;
@@ -463,31 +564,25 @@ function listenToSessions(){
   }
 
   const {collection,onSnapshot,db}=firestoreModules;
-
   stopSessionListener=onSnapshot(
     collection(db,"gameSessions"),
     renderSessions,
-    error=>{
-      sessionList.textContent="Could not load sessions: "+error.message;
-    }
+    error=>{sessionList.textContent="Could not load sessions: "+error.message;}
   );
 }
 
 try{
   const {auth,db}=await import("./firebase-config.js");
 
-  const {
-    signInWithEmailAndPassword,
-    signOut,
-    onAuthStateChanged
-  }=await import("https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js");
+  const {signInWithEmailAndPassword,signOut,onAuthStateChanged}
+    =await import("https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js");
 
   const {
     doc,getDoc,collection,addDoc,getDocs,query,where,
-    onSnapshot,updateDoc,serverTimestamp
+    onSnapshot,updateDoc,serverTimestamp,arrayUnion
   }=await import("https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js");
 
-  firestoreModules={db,doc,getDoc,collection,addDoc,getDocs,query,where,onSnapshot,updateDoc,serverTimestamp};
+  firestoreModules={db,doc,getDoc,collection,addDoc,getDocs,query,where,onSnapshot,updateDoc,serverTimestamp,arrayUnion};
 
   async function verifyAdmin(user){
     const userDoc=await getDoc(doc(db,"users",user.uid));
@@ -511,9 +606,9 @@ try{
     loginMessage.textContent="";
 
     try{
-      const email=$("email").value.trim();
-      const password=$("password").value;
-      const result=await signInWithEmailAndPassword(auth,email,password);
+      const result=await signInWithEmailAndPassword(
+        auth,$("email").value.trim(),$("password").value
+      );
       await verifyAdmin(result.user);
     }catch(error){
       loginMessage.textContent="ERROR: "+(error.code||"")+" - "+error.message;
