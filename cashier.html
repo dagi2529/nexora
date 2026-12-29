@@ -272,7 +272,7 @@ async function changeGameStatus(sessionId,newStatus){
  }catch(error){showMessage("sessionMessage",error.message);}
 }
 
-/* FIXED START GAME FUNCTION */
+/* START GAME */
 async function startGame(sessionId){
  const session=allSessions.find(s=>s.id===sessionId);
  if(!session)return;
@@ -385,7 +385,7 @@ async function startGame(sessionId){
  }
 }
 
-/* DRAW ENGINE: draws one unique number every 2 seconds */
+/* DRAW ENGINE */
 function clearDrawTimer(sessionId){
  const timer=drawTimers.get(sessionId);
  if(timer){
@@ -500,7 +500,7 @@ function syncDrawEngines(){
  }
 }
 
-/* DISPLAY ONLY THE CURRENT GAME */
+/* SHOW CURRENT GAME AND LATEST FINISHED GAME */
 function renderSessions(){
  const list=$("sessionList");
  const select=$("activeSessionSelect");
@@ -525,13 +525,22 @@ function renderSessions(){
   select.value=activeSessionId;
  }
 
- const visibleSessions=allSessions.filter(s=>
-  s.status==="open"&&(!s.gameStatus||s.gameStatus==="ready")||
+ const currentGame=allSessions.find(s=>
+  (s.status==="open"&&(!s.gameStatus||s.gameStatus==="ready"))||
   s.gameStatus==="running"||
   s.gameStatus==="paused"
- ).slice(0,1);
+ );
+
+ const latestFinished=allSessions.find(s=>s.gameStatus==="finished");
+
+ const visibleSessions=[];
+ if(currentGame)visibleSessions.push(currentGame);
+ if(latestFinished&&!visibleSessions.some(s=>s.id===latestFinished.id)){
+  visibleSessions.push(latestFinished);
+ }
 
  list.innerHTML="";
+
  if(visibleSessions.length===0){
   list.innerHTML='<p style="color:#9DAABD">No games available.</p>';
  }else{
@@ -539,6 +548,7 @@ function renderSessions(){
    const isOpen=s.status==="open";
    const isOwner=s.createdBy===currentUser.uid;
    const started=["running","paused","finished"].includes(s.gameStatus);
+   const isFinished=s.gameStatus==="finished";
    const card=document.createElement("div");
    card.className="session-card";
 
@@ -562,7 +572,7 @@ function renderSessions(){
     ${s.winnerTicketId?'<div style="color:#D2AF73;margin-top:8px">Winning Ticket: '+escapeHTML(s.winnerTicketId)+'</div>':''}
     ${s.winnerSelectionMethod?'<div style="color:#D2AF73;margin-top:6px">'+escapeHTML(s.winnerSelectionMethod)+'</div>':''}
     ${started?'<div style="color:#D2AF73;margin-top:8px">Numbers Drawn: '+(s.drawnNumbers?.length||0)+'/80</div>':''}
-    ${s.gameStatus==="finished"?'<div style="color:#c9ffdc;margin-top:8px;font-weight:bold">GAME FINISHED — WINNER FOUND</div>':''}
+    ${isFinished?'<div style="color:#c9ffdc;margin-top:8px;font-weight:bold">GAME FINISHED — WINNER FOUND</div>':''}
     ${actions?'<div class="session-actions">'+actions+'</div>':''}
    `;
 
@@ -594,6 +604,7 @@ function listenSessions(){
  },error=>showMessage("sessionMessage",error.message));
 }
 
+/* COLLECTION MINUS PAYOUTS */
 function listenTickets(){
  if(ticketsUnsubscribe)ticketsUnsubscribe();
 
@@ -601,8 +612,18 @@ function listenTickets(){
  ticketsUnsubscribe=onSnapshot(q,snapshot=>{
   const tickets=snapshot.docs.map(d=>d.data());
   $("ticketCount").textContent=tickets.length;
-  const total=tickets.reduce((sum,t)=>sum+Number(t.stake||0),0);
-  $("totalCollection").textContent=total.toLocaleString()+" ETB";
+
+  const total=tickets.reduce((sum,t)=>
+   sum+Number(t.stake||0),0
+  );
+
+  const paidOut=tickets.reduce((sum,t)=>
+   sum+(t.payoutStatus==="paid"?Number(t.paidAmount||0):0),0
+  );
+
+  const netCollection=Math.max(0,total-paidOut);
+
+  $("totalCollection").textContent=netCollection.toLocaleString()+" ETB";
  },error=>console.error(error));
 }
 
@@ -692,6 +713,7 @@ async function registerTicket(){
  }
 }
 
+/* PAY WINNING TICKET AND SAVE ACTUAL PAYOUT */
 async function payWinningTicket(ticketId){
  if(!confirm("Confirm payment for "+ticketId+"? This action cannot be repeated."))return;
 
@@ -715,8 +737,15 @@ async function payWinningTicket(ticketId){
    if(session.winnerTicketId!==ticketId)throw new Error("This ticket is not the winning ticket.");
    if(ticket.payoutStatus==="paid")throw new Error("This ticket has already been paid.");
 
+   const paidAmount=Number(session.prizePool||0);
+
+   if(!Number.isFinite(paidAmount)||paidAmount<0){
+    throw new Error("Invalid prize payout amount.");
+   }
+
    transaction.update(ticketRef,{
     payoutStatus:"paid",
+    paidAmount,
     paidAt:serverTimestamp(),
     paidBy:currentUser.uid
    });
