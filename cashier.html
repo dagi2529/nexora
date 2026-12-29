@@ -293,7 +293,6 @@ async function startGame(sessionId){
  if(button){button.disabled=true;button.textContent="STARTING...";}
 
  try{
-  // Firestore query is read outside the transaction
   const ticketsQuery=query(
    collection(db,"tickets"),
    where("sessionId","==",sessionId)
@@ -501,10 +500,12 @@ function syncDrawEngines(){
  }
 }
 
+/* ONLY CHANGE: manually closed games are hidden from the cashier dashboard */
 function renderSessions(){
  const list=$("sessionList");
  const select=$("activeSessionSelect");
  const previous=activeSessionId;
+
  const openSessions=allSessions.filter(s=>
   s.status==="open"&&(!s.gameStatus||s.gameStatus==="ready")
  );
@@ -524,11 +525,16 @@ function renderSessions(){
   select.value=activeSessionId;
  }
 
+ const visibleSessions=allSessions.filter(s=>
+  s.status!=="closed"||
+  ["running","paused","finished"].includes(s.gameStatus)
+ );
+
  list.innerHTML="";
- if(allSessions.length===0){
-  list.innerHTML='<p style="color:#9DAABD">No games created yet.</p>';
+ if(visibleSessions.length===0){
+  list.innerHTML='<p style="color:#9DAABD">No games available.</p>';
  }else{
-  allSessions.forEach(s=>{
+  visibleSessions.forEach(s=>{
    const isOpen=s.status==="open";
    const isOwner=s.createdBy===currentUser.uid;
    const started=["running","paused","finished"].includes(s.gameStatus);
