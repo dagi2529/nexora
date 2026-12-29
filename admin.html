@@ -28,12 +28,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .primary{background:var(--gold);color:var(--navy)}
 .login-box .primary{width:100%;margin-top:20px}
 .message{font-size:13px;margin-top:15px;line-height:1.5;color:#ff9b9b;overflow-wrap:anywhere}
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:245px;background:var(--navy);border-right:1px solid #29374b;padding:25px 18px}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:245px;background:var(--navy);border-right:1px solid #29374b;padding:25px 18px;overflow-y:auto}
 .brand{color:var(--gold);font-size:27px;font-weight:800;letter-spacing:3px;padding:5px 12px 35px}
 .menu-title{color:#718096;font-size:11px;letter-spacing:2px;margin:20px 12px 12px}
 .nav{display:block;padding:13px 14px;margin:5px 0;border-radius:8px;color:#b9c4d3;text-decoration:none;font-size:14px}
 .nav.active,.nav:hover{background:#263954;color:var(--gold)}
-.main{margin-left:245px;padding:30px}
+.main{margin-left:245px;padding:30px;min-width:0}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
 h1{font-size:25px}
 .top-subtitle{color:var(--muted);font-size:13px;margin-top:7px}
@@ -41,9 +41,9 @@ h1{font-size:25px}
 .logout{background:#354962;color:white;margin-left:8px}
 .notice{border:1px solid #8a7043;background:#302b20;color:#e7c98e;padding:14px 16px;border-radius:9px;font-size:12px;margin-bottom:24px;line-height:1.6}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:25px}
-.card,.section{background:var(--panel);border:1px solid #293950;border-radius:12px;padding:20px}
+.card,.section{background:var(--panel);border:1px solid #293950;border-radius:12px;padding:20px;min-width:0}
 .card-label{color:var(--muted);font-size:12px}
-.card-value{font-size:27px;font-weight:bold;margin-top:14px}
+.card-value{font-size:27px;font-weight:bold;margin-top:14px;overflow-wrap:anywhere}
 .gold{color:var(--gold)}.green{color:var(--green)}
 .section{margin-bottom:22px}
 .section h2{font-size:17px;margin-bottom:15px}
@@ -71,7 +71,25 @@ h1{font-size:25px}
 .winner-label{color:var(--muted);font-size:12px;margin-top:10px}
 .winner-id{font-size:22px;font-weight:bold;color:var(--gold);margin-top:7px}
 .small-note{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6}
+
+/* Tickets */
+.ticket-toolbar{display:grid;grid-template-columns:minmax(180px,1fr) 180px;gap:12px;margin-bottom:18px}
+.ticket-toolbar input,.ticket-toolbar select{margin:0}
+.ticket-summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.ticket-summary span{background:#101D32;border:1px solid #354962;padding:9px 12px;border-radius:8px;color:var(--muted);font-size:12px}
+.ticket-summary strong{color:var(--gold);margin-left:5px}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th,td{text-align:left;padding:13px 11px;border-bottom:1px solid #354962;font-size:12px;white-space:nowrap}
+th{color:var(--gold);font-size:11px;letter-spacing:.5px;background:#101D32}
+td{color:#e4eaf2}
+.ticket-id{color:var(--gold);font-weight:bold}
+.paid{color:#FF858C;font-weight:bold}
+.unpaid{color:#65E3A8;font-weight:bold}
+.ticket-count{color:var(--muted);font-size:12px;margin-top:12px}
+.ticket-error{color:#ff9b9b;font-size:13px;padding:12px}
 footer{color:#718096;text-align:center;padding:25px;font-size:12px}
+
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){
 .sidebar{position:relative;width:100%;height:auto;padding:15px}
@@ -83,6 +101,7 @@ footer{color:#718096;text-align:center;padding:25px;font-size:12px}
 .topbar{align-items:flex-start;flex-wrap:wrap}
 .logout{margin:8px 0 0}
 .form-grid{grid-template-columns:1fr}
+.ticket-toolbar{grid-template-columns:1fr}
 }
 @media(max-width:420px){.grid{grid-template-columns:1fr}}
 </style>
@@ -142,7 +161,7 @@ Game sessions and winning ticket selection are stored in Cloud Firestore.
 <div class="card"><div class="card-label">Total Game Sessions</div><div class="card-value gold" id="totalSessions">0</div></div>
 <div class="card"><div class="card-label">Open Sessions</div><div class="card-value green" id="openSessions">0</div></div>
 <div class="card"><div class="card-label">Closed Sessions</div><div class="card-value" id="closedSessions">0</div></div>
-<div class="card"><div class="card-label">Session Management</div><div class="card-value gold">ACTIVE</div></div>
+<div class="card"><div class="card-label">Total Tickets</div><div class="card-value gold" id="totalTickets">0</div></div>
 </section>
 
 <section class="section" id="games">
@@ -168,21 +187,57 @@ Game sessions and winning ticket selection are stored in Cloud Firestore.
 </section>
 
 <section class="section" id="tickets">
-<h2>Tickets</h2>
-<p class="empty">Ticket management will be connected in the next development stage.</p>
+<h2>Tickets Management</h2>
+<div class="ticket-toolbar">
+<input id="ticketSearch" type="search" placeholder="Search Ticket ID...">
+<select id="ticketFilter">
+<option value="all">All Tickets</option>
+<option value="unpaid">Unpaid Tickets</option>
+<option value="paid">Paid Tickets</option>
+</select>
+</div>
+<div class="ticket-summary">
+<span>Tickets Found <strong id="ticketResultCount">0</strong></span>
+<span>Paid <strong id="paidTicketCount">0</strong></span>
+<span>Unpaid <strong id="unpaidTicketCount">0</strong></span>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>TICKET ID</th>
+<th>NUMBERS</th>
+<th>STAKE</th>
+<th>SESSION ID</th>
+<th>CASHIER UID</th>
+<th>STATUS</th>
+<th>PAID AMOUNT</th>
+<th>CREATED</th>
+</tr>
+</thead>
+<tbody id="ticketTableBody">
+<tr><td colspan="8" class="empty">Loading tickets...</td></tr>
+</tbody>
+</table>
+</div>
+<p class="ticket-count" id="ticketStatusMessage">Connecting to ticket records...</p>
 </section>
+
 <section class="section" id="cashiers">
 <h2>Cashier Management</h2>
-<p class="empty">Cashier accounts and performance records will appear here.</p>
+<p class="empty">Cashier accounts and performance records will appear here in the next development stage.</p>
 </section>
+
 <section class="section" id="reports">
 <h2>Financial Reports</h2>
-<p class="empty">Financial reports will appear after secure transaction processing is implemented.</p>
+<p class="empty">Financial reports will appear in the next development stage.</p>
 </section>
+
 <section class="section" id="settings">
 <h2>System Settings</h2>
 <p class="empty">System settings module is not yet configured.</p>
 </section>
+
 <footer>NEXORA — NUMBER DRAW GAMING SYSTEM</footer>
 </main>
 </section>
@@ -203,6 +258,8 @@ const sessionList=$("sessionList");
 let currentUser=null;
 let firestoreModules=null;
 let stopSessionListener=null;
+let stopTicketListener=null;
+let allTickets=[];
 
 function showLogin(message=""){
   dashboard.classList.add("hidden");
@@ -221,8 +278,19 @@ function showSessionMessage(message,success=false){
 }
 
 function formatDate(timestamp){
-  if(!timestamp||typeof timestamp.toDate!=="function")return "Date unavailable";
-  return timestamp.toDate().toLocaleString();
+  if(!timestamp)return "Date unavailable";
+  if(typeof timestamp.toDate==="function")
+    return timestamp.toDate().toLocaleString();
+  if(typeof timestamp==="string"){
+    const date=new Date(timestamp);
+    return isNaN(date.getTime())?"Date unavailable":date.toLocaleString();
+  }
+  return "Date unavailable";
+}
+
+function formatMoney(value){
+  const amount=Number(value);
+  return Number.isFinite(amount)?amount.toLocaleString()+" ETB":"—";
 }
 
 function updateCounters(sessions){
@@ -483,7 +551,8 @@ async function showTicketSelection(session,card,button){
     tickets.forEach(ticket=>{
       const option=document.createElement("option");
       option.value=ticket.ticketId;
-      option.textContent=ticket.ticketId+" — "+ticket.numbers.join(", ")+" — "+Number(ticket.stake).toLocaleString()+" ETB";
+      option.textContent=ticket.ticketId+" — "+(Array.isArray(ticket.numbers)?ticket.numbers.join(", "):"")+
+        " — "+Number(ticket.stake).toLocaleString()+" ETB";
       select.appendChild(option);
     });
 
@@ -557,6 +626,118 @@ async function saveWinningTicket(session,ticketId,button){
   }
 }
 
+/* Tickets Management */
+function renderTickets(){
+  const search=$("ticketSearch").value.trim().toLowerCase();
+  const filter=$("ticketFilter").value;
+
+  const paidCount=allTickets.filter(t=>t.payoutStatus==="paid").length;
+  const unpaidCount=allTickets.length-paidCount;
+
+  $("totalTickets").textContent=allTickets.length;
+  $("paidTicketCount").textContent=paidCount;
+  $("unpaidTicketCount").textContent=unpaidCount;
+
+  const filtered=allTickets.filter(ticket=>{
+    const id=String(ticket.ticketId||ticket.id||"").toLowerCase();
+    const sessionId=String(ticket.sessionId||"").toLowerCase();
+    const cashier=String(ticket.cashierUid||"").toLowerCase();
+
+    const matchesSearch=!search||id.includes(search)||sessionId.includes(search)||cashier.includes(search);
+    const matchesFilter=filter==="all"||
+      (filter==="paid"&&ticket.payoutStatus==="paid")||
+      (filter==="unpaid"&&ticket.payoutStatus!=="paid");
+
+    return matchesSearch&&matchesFilter;
+  });
+
+  $("ticketResultCount").textContent=filtered.length;
+
+  const tbody=$("ticketTableBody");
+  tbody.replaceChildren();
+
+  if(filtered.length===0){
+    const row=document.createElement("tr");
+    const cell=document.createElement("td");
+    cell.colSpan=8;
+    cell.className="empty";
+    cell.textContent=allTickets.length===0?"No tickets registered yet.":"No matching tickets found.";
+    row.appendChild(cell);
+    tbody.appendChild(row);
+    return;
+  }
+
+  filtered.forEach(ticket=>{
+    const row=document.createElement("tr");
+
+    function addCell(value,className=""){
+      const cell=document.createElement("td");
+      cell.textContent=value;
+      if(className)cell.className=className;
+      row.appendChild(cell);
+    }
+
+    const ticketId=String(ticket.ticketId||ticket.id||"—");
+    const numbers=Array.isArray(ticket.numbers)?ticket.numbers.join(", "):"—";
+    const stake=formatMoney(ticket.stake);
+    const sessionId=String(ticket.sessionId||"—");
+    const cashierUid=String(ticket.cashierUid||"—");
+    const isPaid=ticket.payoutStatus==="paid";
+    const status=isPaid?"PAID":"UNPAID";
+    const paidAmount=isPaid?formatMoney(ticket.paidAmount):"—";
+
+    addCell(ticketId,"ticket-id");
+    addCell(numbers);
+    addCell(stake);
+    addCell(sessionId);
+    addCell(cashierUid);
+    addCell(status,isPaid?"paid":"unpaid");
+    addCell(paidAmount);
+    addCell(formatDate(ticket.createdAt));
+
+    tbody.appendChild(row);
+  });
+}
+
+function listenToTickets(){
+  if(stopTicketListener){
+    stopTicketListener();
+    stopTicketListener=null;
+  }
+
+  const {collection,onSnapshot,db}=firestoreModules;
+
+  stopTicketListener=onSnapshot(
+    collection(db,"tickets"),
+    snapshot=>{
+      allTickets=[];
+      snapshot.forEach(item=>{
+        allTickets.push({id:item.id,...item.data()});
+      });
+
+      allTickets.sort((a,b)=>{
+        const aTime=a.createdAt?.toMillis?.()||0;
+        const bTime=b.createdAt?.toMillis?.()||0;
+        return bTime-aTime;
+      });
+
+      renderTickets();
+      $("ticketStatusMessage").textContent="Live connection active. Ticket records update automatically.";
+    },
+    error=>{
+      $("ticketTableBody").innerHTML="";
+      const row=document.createElement("tr");
+      const cell=document.createElement("td");
+      cell.colSpan=8;
+      cell.className="ticket-error";
+      cell.textContent="Could not load tickets: "+error.message;
+      row.appendChild(cell);
+      $("ticketTableBody").appendChild(row);
+      $("ticketStatusMessage").textContent="Ticket connection failed.";
+    }
+  );
+}
+
 function listenToSessions(){
   if(stopSessionListener){
     stopSessionListener();
@@ -570,6 +751,9 @@ function listenToSessions(){
     error=>{sessionList.textContent="Could not load sessions: "+error.message;}
   );
 }
+
+$("ticketSearch").addEventListener("input",renderTickets);
+$("ticketFilter").addEventListener("change",renderTickets);
 
 try{
   const {auth,db}=await import("./firebase-config.js");
@@ -597,6 +781,7 @@ try{
     currentUser=user;
     showDashboard();
     listenToSessions();
+    listenToTickets();
   }
 
   loginForm.addEventListener("submit",async event=>{
@@ -659,6 +844,12 @@ try{
       stopSessionListener();
       stopSessionListener=null;
     }
+    if(stopTicketListener){
+      stopTicketListener();
+      stopTicketListener=null;
+    }
+
+    allTickets=[];
     currentUser=null;
     await signOut(auth);
     showLogin();
@@ -670,6 +861,11 @@ try{
         stopSessionListener();
         stopSessionListener=null;
       }
+      if(stopTicketListener){
+        stopTicketListener();
+        stopTicketListener=null;
+      }
+      allTickets=[];
       currentUser=null;
       showLogin();
       return;
