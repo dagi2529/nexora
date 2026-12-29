@@ -31,9 +31,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .message{padding:12px;border-radius:8px;margin-top:12px;display:none}
 .error{background:#572525;color:#ffdada}
 .success{background:#16482f;color:#c9ffdc}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{background:var(--navy);padding:14px;border-radius:9px}
-.stat small{color:var(--muted)}
+.stat small{color:var(--muted);font-size:12px}
 .stat strong{display:block;color:var(--gold);font-size:21px;margin-top:7px}
 .session-card{background:var(--navy);border:1px solid #45566e;border-radius:9px;padding:14px;margin-top:12px}
 .session-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
@@ -54,19 +54,48 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .win-status{background:#16482f;color:#c9ffdc;padding:10px;border-radius:7px;font-weight:bold;text-align:center;margin-top:12px}
 .paid-status{background:#572525;color:#ff7777;padding:10px;border-radius:7px;font-weight:bold;text-align:center;margin-top:12px}
 .pending-status{background:#34445b;color:#fff;padding:10px;border-radius:7px;text-align:center;margin-top:12px}
-@media(max-width:600px){main{padding:10px}.panel{padding:13px}.number-grid{gap:4px}.number{padding:9px 0;font-size:12px}}
+.prize-display{
+ background:#fff4d8;
+ border:2px solid #D2AF73;
+ border-radius:9px;
+ padding:14px;
+ margin-top:12px;
+ text-align:center;
+}
+.prize-display small{
+ display:block;
+ color:#66502a!important;
+ font-weight:bold;
+ font-size:12px;
+ letter-spacing:1px;
+}
+.prize-display strong{
+ display:block;
+ color:#9a6c16!important;
+ font-size:28px;
+ margin-top:7px;
+}
+@media(max-width:600px){
+ main{padding:10px}
+ .panel{padding:13px}
+ .number-grid{gap:4px}
+ .number{padding:9px 0;font-size:12px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .stat strong{font-size:19px}
+}
 @media print{
-body *{visibility:hidden!important}
-#ticketResult,#ticketResult *{visibility:visible!important}
-#ticketResult{display:block!important;position:absolute;left:0;top:0;width:100%;border:1px dashed #333;margin:0;background:#fff!important;color:#000!important}
-#ticketResult .ticket-result{border:1px dashed #333;background:#fff!important;color:#000!important}
-#ticketResult .ticket-result *{color:#000!important}
-#ticketResult .ticket-number{background:#fff!important;color:#000!important;border:1px solid #000!important}
-.no-print{display:none!important}
+ body *{visibility:hidden!important}
+ #ticketResult,#ticketResult *{visibility:visible!important}
+ #ticketResult{display:block!important;position:absolute;left:0;top:0;width:100%;border:1px dashed #333;margin:0;background:#fff!important;color:#000!important}
+ #ticketResult .ticket-result{border:1px dashed #333;background:#fff!important;color:#000!important}
+ #ticketResult .ticket-result *{color:#000!important}
+ #ticketResult .ticket-number{background:#fff!important;color:#000!important;border:1px solid #000!important}
+ .no-print{display:none!important}
 }
 </style>
 </head>
 <body>
+
 <header>
 <div>
 <div class="brand">NEXORA</div>
@@ -86,11 +115,22 @@ body *{visibility:hidden!important}
 </div>
 
 <main id="appSection" class="hidden">
+
 <section class="panel">
 <h2>Cashier Overview</h2>
 <div class="stats">
-<div class="stat"><small>My Tickets</small><strong id="ticketCount">0</strong></div>
-<div class="stat"><small>My Collection</small><strong id="totalCollection">0 ETB</strong></div>
+<div class="stat">
+<small>My Tickets</small>
+<strong id="ticketCount">0</strong>
+</div>
+<div class="stat">
+<small>My Collection</small>
+<strong id="totalCollection">0 ETB</strong>
+</div>
+<div class="stat">
+<small>Winner Prize</small>
+<strong id="winnerPrize">-- ETB</strong>
+</div>
 </div>
 </section>
 
@@ -148,19 +188,23 @@ Selected: <strong id="selectedNumbers">None</strong>
 </div>
 <div id="verifyResult"></div>
 </section>
+
 </main>
 
 <script type="module">
 import {auth,db} from "./firebase-config.js";
+
 import {
  signInWithEmailAndPassword,signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
 import {
  collection,doc,getDoc,getDocs,query,where,onSnapshot,runTransaction,
  serverTimestamp,addDoc,updateDoc
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 const $=id=>document.getElementById(id);
+
 let currentUser=null;
 let selectedNumbers=[];
 let activeSessionId="";
@@ -179,30 +223,55 @@ function showMessage(id,text,type="error"){
  box.className="message "+type;
  box.style.display="block";
 }
-function hideMessage(id){$(id).style.display="none"}
+
+function hideMessage(id){
+ $(id).style.display="none";
+}
+
 function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function money(value){
+ return Number(value||0).toLocaleString("en-US")+" ETB";
 }
 
 function updateSelection(){
- $("selectedNumbers").textContent=selectedNumbers.length?selectedNumbers.join(", "):"None";
+ $("selectedNumbers").textContent=
+  selectedNumbers.length?selectedNumbers.join(", "):"None";
+
  $("selectedCount").textContent=" ("+selectedNumbers.length+"/3)";
+
  document.querySelectorAll(".number").forEach(button=>{
-  button.classList.toggle("selected",selectedNumbers.includes(Number(button.dataset.number)));
+  button.classList.toggle(
+   "selected",
+   selectedNumbers.includes(Number(button.dataset.number))
+  );
  });
- $("registerBtn").disabled=selectedNumbers.length!==3||
- Number($("stakeInput").value)<20||!activeSessionId;
+
+ $("registerBtn").disabled=
+  selectedNumbers.length!==3||
+  Number($("stakeInput").value)<20||
+  !activeSessionId;
 }
 
 function createNumberGrid(){
  const grid=$("numberGrid");
  grid.innerHTML="";
+
  for(let n=1;n<=80;n++){
   const button=document.createElement("button");
   button.type="button";
   button.className="number";
   button.textContent=n;
   button.dataset.number=n;
+
   button.addEventListener("click",()=>{
    if(selectedNumbers.includes(n)){
     selectedNumbers=selectedNumbers.filter(x=>x!==n);
@@ -213,12 +282,14 @@ function createNumberGrid(){
    }
    updateSelection();
   });
+
   grid.appendChild(button);
  }
 }
 
 async function verifyCashier(user){
  const snap=await getDoc(doc(db,"users",user.uid));
+
  if(!snap.exists()||snap.data().role!=="cashier"){
   await signOut(auth);
   throw new Error("This account is not authorized as Cashier.");
@@ -227,20 +298,38 @@ async function verifyCashier(user){
 
 async function createGame(){
  hideMessage("sessionMessage");
+
  const name=$("gameNameInput").value.trim();
- if(!name){showMessage("sessionMessage","Enter a game name.");return;}
+
+ if(!name){
+  showMessage("sessionMessage","Enter a game name.");
+  return;
+ }
+
  $("createGameBtn").disabled=true;
  $("createGameBtn").textContent="CREATING...";
+
  try{
   const ref=await addDoc(collection(db,"gameSessions"),{
-   name,status:"open",createdAt:serverTimestamp(),
-   createdBy:currentUser.uid,createdByRole:"cashier"
+   name,
+   status:"open",
+   createdAt:serverTimestamp(),
+   createdBy:currentUser.uid,
+   createdByRole:"cashier"
   });
+
   $("gameNameInput").value="";
-  showMessage("sessionMessage","Game created and opened successfully.","success");
+  showMessage(
+   "sessionMessage",
+   "Game created and opened successfully.",
+   "success"
+  );
+
   activeSessionId=ref.id;
- }catch(error){showMessage("sessionMessage",error.message);}
- finally{
+
+ }catch(error){
+  showMessage("sessionMessage",error.message);
+ }finally{
   $("createGameBtn").disabled=false;
   $("createGameBtn").textContent="CREATE GAME";
  }
@@ -249,27 +338,47 @@ async function createGame(){
 async function changeGameStatus(sessionId,newStatus){
  const session=allSessions.find(s=>s.id===sessionId);
  if(!session)return;
+
  if(session.createdBy!==currentUser.uid){
   showMessage("sessionMessage","You can only manage games created by your account.");
   return;
  }
+
  if(session.gameStatus&&session.gameStatus!=="ready"){
   showMessage("sessionMessage","A started game cannot be reopened.");
   return;
  }
+
  if(newStatus==="open"&&session.winnerTicketId){
   showMessage("sessionMessage","This game already has a selected winning ticket.");
   return;
  }
- const action=newStatus==="closed"?"close ticket registration":"reopen this game";
+
+ const action=newStatus==="closed"
+  ?"close ticket registration"
+  :"reopen this game";
+
  if(!confirm("Are you sure you want to "+action+"?"))return;
+
  try{
   await updateDoc(doc(db,"gameSessions",sessionId),{
    status:newStatus,
-   ...(newStatus==="closed"?{closedAt:serverTimestamp(),closedBy:currentUser.uid}:{reopenedAt:serverTimestamp(),reopenedBy:currentUser.uid})
+   ...(newStatus==="closed"
+    ?{closedAt:serverTimestamp(),closedBy:currentUser.uid}
+    :{reopenedAt:serverTimestamp(),reopenedBy:currentUser.uid})
   });
-  showMessage("sessionMessage",newStatus==="closed"?"Game registration closed.":"Game reopened successfully.","success");
- }catch(error){showMessage("sessionMessage",error.message);}
+
+  showMessage(
+   "sessionMessage",
+   newStatus==="closed"
+    ?"Game registration closed."
+    :"Game reopened successfully.",
+   "success"
+  );
+
+ }catch(error){
+  showMessage("sessionMessage",error.message);
+ }
 }
 
 /* START GAME */
@@ -290,7 +399,11 @@ async function startGame(sessionId){
  if(!confirm("Start this game now? Ticket registration will close automatically."))return;
 
  const button=document.querySelector('[data-start="'+sessionId+'"]');
- if(button){button.disabled=true;button.textContent="STARTING...";}
+
+ if(button){
+  button.disabled=true;
+  button.textContent="STARTING...";
+ }
 
  try{
   const ticketsQuery=query(
@@ -309,14 +422,17 @@ async function startGame(sessionId){
 
   if(winnerId){
    const selectedDoc=ticketSnap.docs.find(d=>d.id===winnerId);
+
    if(!selectedDoc){
     throw new Error("The Admin-selected ticket was not found in this game.");
    }
   }else{
    method="SYSTEM SELECTION";
+
    const chosen=ticketSnap.docs[
     Math.floor(Math.random()*ticketSnap.docs.length)
    ];
+
    winnerId=chosen.id;
   }
 
@@ -333,7 +449,10 @@ async function startGame(sessionId){
    const sessionRef=doc(db,"gameSessions",sessionId);
 
    const sessionSnap=await transaction.get(sessionRef);
-   if(!sessionSnap.exists())throw new Error("Game session not found.");
+
+   if(!sessionSnap.exists()){
+    throw new Error("Game session not found.");
+   }
 
    const current=sessionSnap.data();
 
@@ -342,7 +461,10 @@ async function startGame(sessionId){
    }
 
    const winnerSnap=await transaction.get(winnerRef);
-   if(!winnerSnap.exists())throw new Error("Winning ticket not found.");
+
+   if(!winnerSnap.exists()){
+    throw new Error("Winning ticket not found.");
+   }
 
    const winner=winnerSnap.data();
 
@@ -365,7 +487,10 @@ async function startGame(sessionId){
     selectedWinnerNumbers:winnerNumbers,
     winnerSelectionMethod:method,
     winnerSelectionStatus:"selected",
-    systemSelectedAt:method==="SYSTEM SELECTION"?serverTimestamp():(current.systemSelectedAt||null),
+    systemSelectedAt:
+     method==="SYSTEM SELECTION"
+      ?serverTimestamp()
+      :(current.systemSelectedAt||null),
     startedAt:serverTimestamp(),
     startedBy:currentUser.uid,
     gameRun:Number(current.gameRun||0)+1,
@@ -376,7 +501,11 @@ async function startGame(sessionId){
    });
   });
 
-  showMessage("sessionMessage","Game started successfully. Draw Engine is running.","success");
+  showMessage(
+   "sessionMessage",
+   "Game started successfully. Draw Engine is running.",
+   "success"
+  );
 
  }catch(error){
   showMessage("sessionMessage",error.message);
@@ -388,6 +517,7 @@ async function startGame(sessionId){
 /* DRAW ENGINE */
 function clearDrawTimer(sessionId){
  const timer=drawTimers.get(sessionId);
+
  if(timer){
   clearTimeout(timer.timer);
   drawTimers.delete(sessionId);
@@ -396,6 +526,7 @@ function clearDrawTimer(sessionId){
 
 function scheduleDraw(sessionId,gameRun,delay=2000){
  const existing=drawTimers.get(sessionId);
+
  if(existing&&existing.gameRun===gameRun)return;
  if(existing)clearTimeout(existing.timer);
 
@@ -409,20 +540,28 @@ function scheduleDraw(sessionId,gameRun,delay=2000){
 
 async function drawOneNumber(sessionId,expectedRun){
  if(drawBusy.has(sessionId))return;
+
  drawBusy.add(sessionId);
 
  try{
   const result=await runTransaction(db,async transaction=>{
    const sessionRef=doc(db,"gameSessions",sessionId);
    const snap=await transaction.get(sessionRef);
+
    if(!snap.exists())return {continue:false};
 
    const session=snap.data();
 
    if(session.gameStatus!=="running")return {continue:false};
-   if(Number(session.gameRun||0)!==Number(expectedRun))return {continue:false};
 
-   const drawn=Array.isArray(session.drawnNumbers)?session.drawnNumbers:[];
+   if(Number(session.gameRun||0)!==Number(expectedRun)){
+    return {continue:false};
+   }
+
+   const drawn=Array.isArray(session.drawnNumbers)
+    ?session.drawnNumbers
+    :[];
+
    const remaining=[];
 
    for(let n=1;n<=80;n++){
@@ -431,12 +570,18 @@ async function drawOneNumber(sessionId,expectedRun){
 
    if(remaining.length===0)return {continue:false};
 
-   const picked=remaining[Math.floor(Math.random()*remaining.length)];
+   const picked=remaining[
+    Math.floor(Math.random()*remaining.length)
+   ];
+
    const updated=[...drawn,picked];
 
    const winnerNumbers=Array.isArray(session.selectedWinnerNumbers)
-    ?session.selectedWinnerNumbers:[];
-   const winnerFound=winnerNumbers.length===3&&
+    ?session.selectedWinnerNumbers
+    :[];
+
+   const winnerFound=
+    winnerNumbers.length===3&&
     winnerNumbers.every(n=>updated.includes(n));
 
    const changes={
@@ -464,6 +609,7 @@ async function drawOneNumber(sessionId,expectedRun){
   if(result&&result.continue){
    scheduleDraw(sessionId,expectedRun,2000);
   }
+
  }catch(error){
   console.error("Draw Engine error:",error);
   showMessage("sessionMessage","Draw Engine error: "+error.message);
@@ -492,11 +638,36 @@ function syncDrawEngines(){
    scheduleDraw(session.id,run,2000);
   }else{
    const timerInfo=drawTimers.get(session.id);
+
    if(timerInfo.gameRun!==run){
     clearDrawTimer(session.id);
     scheduleDraw(session.id,run,2000);
    }
   }
+ }
+}
+
+/* WINNER PRIZE DISPLAY ON DASHBOARD */
+function updateWinnerPrize(){
+ const runningGame=allSessions.find(s=>
+  s.gameStatus==="running"||s.gameStatus==="paused"
+ );
+
+ const currentGame=allSessions.find(s=>
+  s.status==="open"&&
+  (!s.gameStatus||s.gameStatus==="ready")
+ );
+
+ const latestFinished=allSessions.find(s=>
+  s.gameStatus==="finished"
+ );
+
+ const selectedGame=runningGame||currentGame||latestFinished;
+
+ if(selectedGame&&Number(selectedGame.prizePool||0)>0){
+  $("winnerPrize").textContent=money(selectedGame.prizePool);
+ }else{
+  $("winnerPrize").textContent="-- ETB";
  }
 }
 
@@ -507,10 +678,12 @@ function renderSessions(){
  const previous=activeSessionId;
 
  const openSessions=allSessions.filter(s=>
-  s.status==="open"&&(!s.gameStatus||s.gameStatus==="ready")
+  s.status==="open"&&
+  (!s.gameStatus||s.gameStatus==="ready")
  ).slice(0,1);
 
  select.innerHTML="";
+
  if(openSessions.length===0){
   select.innerHTML='<option value="">No open game available</option>';
   activeSessionId="";
@@ -521,7 +694,11 @@ function renderSessions(){
    option.textContent=s.name||s.id;
    select.appendChild(option);
   });
-  activeSessionId=openSessions.some(s=>s.id===previous)?previous:openSessions[0].id;
+
+  activeSessionId=openSessions.some(s=>s.id===previous)
+   ?previous
+   :openSessions[0].id;
+
   select.value=activeSessionId;
  }
 
@@ -531,11 +708,16 @@ function renderSessions(){
   s.gameStatus==="paused"
  );
 
- const latestFinished=allSessions.find(s=>s.gameStatus==="finished");
+ const latestFinished=allSessions.find(s=>
+  s.gameStatus==="finished"
+ );
 
  const visibleSessions=[];
+
  if(currentGame)visibleSessions.push(currentGame);
- if(latestFinished&&!visibleSessions.some(s=>s.id===latestFinished.id)){
+
+ if(latestFinished&&
+    !visibleSessions.some(s=>s.id===latestFinished.id)){
   visibleSessions.push(latestFinished);
  }
 
@@ -549,31 +731,61 @@ function renderSessions(){
    const isOwner=s.createdBy===currentUser.uid;
    const started=["running","paused","finished"].includes(s.gameStatus);
    const isFinished=s.gameStatus==="finished";
+
    const card=document.createElement("div");
    card.className="session-card";
 
-   const statusText=started?(s.gameStatus||"READY").toUpperCase():(isOpen?"OPEN":"CLOSED");
-   const statusClass=isOpen&&!started?"status-open":"status-closed";
+   const statusText=started
+    ?(s.gameStatus||"READY").toUpperCase()
+    :(isOpen?"OPEN":"CLOSED");
+
+   const statusClass=isOpen&&!started
+    ?"status-open"
+    :"status-closed";
+
    let actions="";
 
    if(isOwner&&!started){
-    actions='<button class="gold-btn start-game" data-start="'+escapeHTML(s.id)+'">START GAME</button>';
-    actions+=isOpen?
-     '<button class="red-btn close-game">CLOSE REGISTRATION</button>':
-     (s.winnerTicketId?'':'<button class="blue-btn reopen-game">REOPEN GAME</button>');
+    actions+='<button class="gold-btn start-game" data-start="'+escapeHTML(s.id)+'">START GAME</button>';
+
+    actions+=isOpen
+     ?'<button class="red-btn close-game">CLOSE REGISTRATION</button>'
+     :(s.winnerTicketId
+       ?''
+       :'<button class="blue-btn reopen-game">REOPEN GAME</button>');
    }
 
    card.innerHTML=`
     <div class="session-head">
      <strong>${escapeHTML(s.name||s.id)}</strong>
-     <span class="session-status ${statusClass}">${escapeHTML(statusText)}</span>
+     <span class="session-status ${statusClass}">
+      ${escapeHTML(statusText)}
+     </span>
     </div>
-    <div style="font-size:12px;color:#9DAABD;margin-top:8px">Game ID: ${escapeHTML(s.id)}</div>
-    ${s.winnerTicketId?'<div style="color:#D2AF73;margin-top:8px">Winning Ticket: '+escapeHTML(s.winnerTicketId)+'</div>':''}
-    ${s.winnerSelectionMethod?'<div style="color:#D2AF73;margin-top:6px">'+escapeHTML(s.winnerSelectionMethod)+'</div>':''}
-    ${started?'<div style="color:#D2AF73;margin-top:8px">Numbers Drawn: '+(s.drawnNumbers?.length||0)+'/80</div>':''}
-    ${isFinished?'<div style="color:#c9ffdc;margin-top:8px;font-weight:bold">GAME FINISHED — WINNER FOUND</div>':''}
-    ${actions?'<div class="session-actions">'+actions+'</div>':''}
+
+    <div style="font-size:12px;color:#9DAABD;margin-top:8px">
+     Game ID: ${escapeHTML(s.id)}
+    </div>
+
+    ${s.winnerSelectionMethod
+     ?'<div style="color:#D2AF73;margin-top:6px">'+escapeHTML(s.winnerSelectionMethod)+'</div>'
+     :''}
+
+    ${started
+     ?'<div style="color:#D2AF73;margin-top:8px">Numbers Drawn: '+(s.drawnNumbers?.length||0)+'/80</div>'
+     :''}
+
+    ${started&&Number(s.prizePool||0)>0
+     ?'<div style="color:#D2AF73;margin-top:8px;font-weight:bold">Winner Prize: '+money(s.prizePool)+'</div>'
+     :''}
+
+    ${isFinished
+     ?'<div style="color:#c9ffdc;margin-top:8px;font-weight:bold">GAME FINISHED — WINNER FOUND</div>'
+     :''}
+
+    ${actions
+     ?'<div class="session-actions">'+actions+'</div>'
+     :''}
    `;
 
    const start=card.querySelector(".start-game");
@@ -588,66 +800,94 @@ function renderSessions(){
   });
  }
 
+ updateWinnerPrize();
  updateSelection();
 }
 
 function listenSessions(){
  if(sessionsUnsubscribe)sessionsUnsubscribe();
 
- sessionsUnsubscribe=onSnapshot(collection(db,"gameSessions"),snapshot=>{
-  allSessions=snapshot.docs.map(d=>({id:d.id,...d.data()}));
-  allSessions.sort((a,b)=>
-   (b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0)
-  );
-  renderSessions();
-  syncDrawEngines();
- },error=>showMessage("sessionMessage",error.message));
+ sessionsUnsubscribe=onSnapshot(
+  collection(db,"gameSessions"),
+  snapshot=>{
+   allSessions=snapshot.docs.map(d=>({
+    id:d.id,
+    ...d.data()
+   }));
+
+   allSessions.sort((a,b)=>
+    (b.createdAt?.toMillis?.()||0)-
+    (a.createdAt?.toMillis?.()||0)
+   );
+
+   renderSessions();
+   syncDrawEngines();
+  },
+  error=>showMessage("sessionMessage",error.message)
+ );
 }
 
 /* COLLECTION MINUS PAYOUTS */
 function listenTickets(){
  if(ticketsUnsubscribe)ticketsUnsubscribe();
 
- const q=query(collection(db,"tickets"),where("cashierUid","==",currentUser.uid));
+ const q=query(
+  collection(db,"tickets"),
+  where("cashierUid","==",currentUser.uid)
+ );
+
  ticketsUnsubscribe=onSnapshot(q,snapshot=>{
   const tickets=snapshot.docs.map(d=>d.data());
+
   $("ticketCount").textContent=tickets.length;
 
-  const total=tickets.reduce((sum,t)=>
-   sum+Number(t.stake||0),0
+  const total=tickets.reduce(
+   (sum,t)=>sum+Number(t.stake||0),0
   );
 
-  const paidOut=tickets.reduce((sum,t)=>
-   sum+(t.payoutStatus==="paid"?Number(t.paidAmount||0):0),0
+  const paidOut=tickets.reduce(
+   (sum,t)=>sum+
+    (t.payoutStatus==="paid"?Number(t.paidAmount||0):0),
+   0
   );
 
   const netCollection=Math.max(0,total-paidOut);
 
-  $("totalCollection").textContent=netCollection.toLocaleString()+" ETB";
+  $("totalCollection").textContent=money(netCollection);
+
  },error=>console.error(error));
 }
 
 function displayTicket(ticket){
  $("printedTicketId").textContent=ticket.ticketId;
+
  $("printedNumbers").innerHTML=ticket.numbers.map(n=>
-  '<div class="ticket-number">'+String(n).padStart(2,"0")+'</div>'
+  '<div class="ticket-number">'+
+  String(n).padStart(2,"0")+
+  '</div>'
  ).join("");
- $("printedStake").textContent=Number(ticket.stake).toLocaleString()+" ETB";
+
+ $("printedStake").textContent=money(ticket.stake);
+
  $("ticketResult").classList.remove("hidden");
 }
 
+/* REGISTER TICKET */
 async function registerTicket(){
  hideMessage("registerMessage");
+
  const stake=Number($("stakeInput").value);
 
  if(!Number.isInteger(stake)||stake<20){
   showMessage("registerMessage","Minimum ticket stake is 20 ETB.");
   return;
  }
+
  if(selectedNumbers.length!==3){
   showMessage("registerMessage","Select exactly 3 different numbers.");
   return;
  }
+
  if(!activeSessionId){
   showMessage("registerMessage","Select an open game session.");
   return;
@@ -671,29 +911,48 @@ async function registerTicket(){
    const sessionSnap=await transaction.get(sessionRef);
    const combinationSnap=await transaction.get(combinationRef);
 
-   if(!counterSnap.exists())throw new Error("Ticket counter is not configured.");
-   if(!sessionSnap.exists()||sessionSnap.data().status!=="open"||
+   if(!counterSnap.exists()){
+    throw new Error("Ticket counter is not configured.");
+   }
+
+   if(!sessionSnap.exists()||
+      sessionSnap.data().status!=="open"||
       sessionSnap.data().gameStatus==="running"){
     throw new Error("Ticket registration is closed.");
    }
+
    if(combinationSnap.exists()){
     throw new Error("This exact 3-number combination is already registered.");
    }
 
    const next=Number(counterSnap.data().lastNumber||0)+1;
-   if(next>9999)throw new Error("Ticket ID limit reached.");
+
+   if(next>9999){
+    throw new Error("Ticket ID limit reached.");
+   }
 
    const newId="DG-"+String(next).padStart(4,"0");
    const ticketRef=doc(db,"tickets",newId);
 
    transaction.update(counterRef,{lastNumber:next});
+
    transaction.set(ticketRef,{
-    ticketId:newId,numbers,combination,combinationId,stake,
-    sessionId,cashierUid:currentUser.uid,status:"registered",
-    payoutStatus:"unpaid",createdAt:serverTimestamp()
+    ticketId:newId,
+    numbers,
+    combination,
+    combinationId,
+    stake,
+    sessionId,
+    cashierUid:currentUser.uid,
+    status:"registered",
+    payoutStatus:"unpaid",
+    createdAt:serverTimestamp()
    });
+
    transaction.set(combinationRef,{
-    ticketId:newId,sessionId,cashierUid:currentUser.uid,
+    ticketId:newId,
+    sessionId,
+    cashierUid:currentUser.uid,
     createdAt:serverTimestamp()
    });
 
@@ -701,7 +960,13 @@ async function registerTicket(){
   });
 
   displayTicket({ticketId,numbers,stake});
-  showMessage("registerMessage","Ticket registered successfully: "+ticketId,"success");
+
+  showMessage(
+   "registerMessage",
+   "Ticket registered successfully: "+ticketId,
+   "success"
+  );
+
   selectedNumbers=[];
   updateSelection();
 
@@ -713,29 +978,50 @@ async function registerTicket(){
  }
 }
 
-/* PAY WINNING TICKET AND SAVE ACTUAL PAYOUT */
+/* PAY WINNING TICKET */
 async function payWinningTicket(ticketId){
- if(!confirm("Confirm payment for "+ticketId+"? This action cannot be repeated."))return;
+ if(!confirm("Confirm payment for "+ticketId+"? This action cannot be repeated.")){
+  return;
+ }
 
  const payButton=$("payWinningBtn");
- if(payButton){payButton.disabled=true;payButton.textContent="PROCESSING...";}
+
+ if(payButton){
+  payButton.disabled=true;
+  payButton.textContent="PROCESSING...";
+ }
 
  try{
   await runTransaction(db,async transaction=>{
    const ticketRef=doc(db,"tickets",ticketId);
    const ticketSnap=await transaction.get(ticketRef);
-   if(!ticketSnap.exists())throw new Error("Ticket not found.");
+
+   if(!ticketSnap.exists()){
+    throw new Error("Ticket not found.");
+   }
 
    const ticket=ticketSnap.data();
+
    const sessionRef=doc(db,"gameSessions",ticket.sessionId);
    const sessionSnap=await transaction.get(sessionRef);
 
-   if(!sessionSnap.exists())throw new Error("Game session not found.");
+   if(!sessionSnap.exists()){
+    throw new Error("Game session not found.");
+   }
 
    const session=sessionSnap.data();
-   if(session.gameStatus!=="finished")throw new Error("The game has not finished yet.");
-   if(session.winnerTicketId!==ticketId)throw new Error("This ticket is not the winning ticket.");
-   if(ticket.payoutStatus==="paid")throw new Error("This ticket has already been paid.");
+
+   if(session.gameStatus!=="finished"){
+    throw new Error("The game has not finished yet.");
+   }
+
+   if(session.winnerTicketId!==ticketId){
+    throw new Error("This ticket is not the winning ticket.");
+   }
+
+   if(ticket.payoutStatus==="paid"){
+    throw new Error("This ticket has already been paid.");
+   }
 
    const paidAmount=Number(session.prizePool||0);
 
@@ -751,72 +1037,135 @@ async function payWinningTicket(ticketId){
    });
   });
 
-  showMessage("sessionMessage","Payment recorded successfully for "+ticketId,"success");
+  showMessage(
+   "sessionMessage",
+   "Payment recorded successfully for "+ticketId,
+   "success"
+  );
+
   await verifyTicket();
 
  }catch(error){
-  $("verifyResult").innerHTML='<div class="message error" style="display:block">'+escapeHTML(error.message)+'</div>';
+  $("verifyResult").innerHTML=
+   '<div class="message error" style="display:block">'+
+   escapeHTML(error.message)+
+   '</div>';
  }finally{
-  if(payButton){payButton.disabled=false;payButton.textContent="PAY";}
+  if(payButton){
+   payButton.disabled=false;
+   payButton.textContent="PAY";
+  }
  }
 }
 
+/* VERIFY TICKET — WINNER ID IS REVEALED ONLY HERE */
 async function verifyTicket(){
  const ticketId=$("verifyInput").value.trim().toUpperCase();
 
  if(!/^DG-\d{4}$/.test(ticketId)){
-  $("verifyResult").innerHTML='<div class="message error" style="display:block">Enter a valid Ticket ID.</div>';
+  $("verifyResult").innerHTML=
+   '<div class="message error" style="display:block">Enter a valid Ticket ID.</div>';
   return;
  }
 
  $("verifyBtn").disabled=true;
+ $("verifyBtn").textContent="VERIFYING...";
 
  try{
   const snap=await getDoc(doc(db,"tickets",ticketId));
 
   if(!snap.exists()){
-   $("verifyResult").innerHTML='<div class="message error" style="display:block">Ticket not found.</div>';
+   $("verifyResult").innerHTML=
+    '<div class="message error" style="display:block">Ticket not found.</div>';
    return;
   }
 
   const t=snap.data();
-  const sessionSnap=await getDoc(doc(db,"gameSessions",t.sessionId));
-  const session=sessionSnap.exists()?sessionSnap.data():{};
+
+  const sessionSnap=await getDoc(
+   doc(db,"gameSessions",t.sessionId)
+  );
+
+  const session=sessionSnap.exists()
+   ?sessionSnap.data()
+   :{};
 
   let resultHTML="";
 
   if(t.payoutStatus==="paid"){
-   resultHTML='<div class="paid-status">PAID — PAYMENT COMPLETED</div>';
-  }else if(session.gameStatus==="finished"&&session.winnerTicketId===ticketId){
-   resultHTML='<div class="win-status">WIN — WINNING TICKET</div><button id="payWinningBtn" class="gold-btn" style="width:100%;margin-top:12px">PAY</button>';
+   resultHTML=
+    '<div class="paid-status">PAID — PAYMENT COMPLETED</div>'+
+    '<div class="prize-display">'+
+    '<small>AMOUNT ALREADY PAID</small>'+
+    '<strong>'+money(t.paidAmount)+'</strong>'+
+    '</div>';
+
+  }else if(
+   session.gameStatus==="finished"&&
+   session.winnerTicketId===ticketId
+  ){
+   const prizeAmount=Number(session.prizePool||0);
+
+   resultHTML=
+    '<div class="win-status">WIN — WINNING TICKET</div>'+
+    '<div class="prize-display">'+
+    '<small>WINNER PRIZE — AMOUNT TO PAY</small>'+
+    '<strong>'+money(prizeAmount)+'</strong>'+
+    '</div>'+
+    '<button id="payWinningBtn" class="gold-btn" style="width:100%;margin-top:12px">PAY '+money(prizeAmount)+'</button>';
+
   }else if(session.gameStatus==="finished"){
-   resultHTML='<div class="pending-status">NOT A WINNER</div>';
+   resultHTML=
+    '<div class="pending-status">NOT A WINNER</div>';
+
   }else{
-   resultHTML='<div class="pending-status">GAME NOT FINISHED — WAIT FOR RESULT</div>';
+   resultHTML=
+    '<div class="pending-status">GAME NOT FINISHED — WAIT FOR RESULT</div>';
   }
 
   $("verifyResult").innerHTML=`
    <div class="ticket-result">
     <div class="ticket-brand">NEXORA</div>
+    <div class="ticket-subtitle">NUMBER DRAW GAMING SYSTEM</div>
     <div class="ticket-id">${escapeHTML(t.ticketId)}</div>
-    <div class="ticket-numbers">${t.numbers.map(n=>
-     '<div class="ticket-number">'+String(n).padStart(2,"0")+'</div>'
-    ).join("")}</div>
-    <strong>${Number(t.stake).toLocaleString()} ETB</strong>
+
+    <div class="ticket-numbers">
+     ${t.numbers.map(n=>
+      '<div class="ticket-number">'+
+      String(n).padStart(2,"0")+
+      '</div>'
+     ).join("")}
+    </div>
+
+    <strong>Ticket Stake: ${money(t.stake)}</strong>
+
     <p>Ticket Status: ${escapeHTML(t.status||"registered")}</p>
+
     ${resultHTML}
-   </div>`;
+   </div>
+  `;
 
   const pay=$("payWinningBtn");
-  if(pay)pay.addEventListener("click",()=>payWinningTicket(ticketId));
+
+  if(pay){
+   pay.addEventListener(
+    "click",
+    ()=>payWinningTicket(ticketId)
+   );
+  }
 
  }catch(error){
-  $("verifyResult").innerHTML='<div class="message error" style="display:block">'+escapeHTML(error.message)+'</div>';
+  $("verifyResult").innerHTML=
+   '<div class="message error" style="display:block">'+
+   escapeHTML(error.message)+
+   '</div>';
  }finally{
   $("verifyBtn").disabled=false;
+  $("verifyBtn").textContent="VERIFY";
  }
 }
 
+/* LOGIN */
 $("loginBtn").addEventListener("click",async()=>{
  const email=$("email").value.trim();
  const password=$("password").value;
@@ -827,6 +1176,7 @@ $("loginBtn").addEventListener("click",async()=>{
  }
 
  $("loginBtn").disabled=true;
+
  try{
   await signInWithEmailAndPassword(auth,email,password);
  }catch(error){
@@ -836,8 +1186,15 @@ $("loginBtn").addEventListener("click",async()=>{
  }
 });
 
-$("logoutBtn").addEventListener("click",()=>signOut(auth));
-$("createGameBtn").addEventListener("click",createGame);
+$("logoutBtn").addEventListener(
+ "click",
+ ()=>signOut(auth)
+);
+
+$("createGameBtn").addEventListener(
+ "click",
+ createGame
+);
 
 $("activeSessionSelect").addEventListener("change",()=>{
  activeSessionId=$("activeSessionSelect").value;
@@ -847,21 +1204,36 @@ $("activeSessionSelect").addEventListener("change",()=>{
 
 $("stakeInput").addEventListener("input",()=>{
  const stake=Number($("stakeInput").value);
+
  if(Number.isInteger(stake)&&stake>=20){
   localStorage.setItem("nexoraCashierStake",String(stake));
  }
+
  updateSelection();
 });
 
-$("registerBtn").addEventListener("click",registerTicket);
-$("verifyBtn").addEventListener("click",verifyTicket);
-$("printBtn").addEventListener("click",()=>window.print());
+$("registerBtn").addEventListener(
+ "click",
+ registerTicket
+);
+
+$("verifyBtn").addEventListener(
+ "click",
+ verifyTicket
+);
+
+$("printBtn").addEventListener(
+ "click",
+ ()=>window.print()
+);
 
 createNumberGrid();
 
+/* AUTH STATE */
 onAuthStateChanged(auth,async user=>{
  if(!user){
   currentUser=null;
+
   $("loginSection").classList.remove("hidden");
   $("appSection").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
@@ -872,11 +1244,13 @@ onAuthStateChanged(auth,async user=>{
   for(const sessionId of drawTimers.keys()){
    clearDrawTimer(sessionId);
   }
+
   return;
  }
 
  try{
   await verifyCashier(user);
+
   currentUser=user;
 
   $("loginSection").classList.add("hidden");
