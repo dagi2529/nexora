@@ -500,7 +500,7 @@ function syncDrawEngines(){
  }
 }
 
-/* ONLY CHANGE: manually closed games are hidden from the cashier dashboard */
+/* DISPLAY ONLY THE CURRENT GAME */
 function renderSessions(){
  const list=$("sessionList");
  const select=$("activeSessionSelect");
@@ -508,7 +508,7 @@ function renderSessions(){
 
  const openSessions=allSessions.filter(s=>
   s.status==="open"&&(!s.gameStatus||s.gameStatus==="ready")
- );
+ ).slice(0,1);
 
  select.innerHTML="";
  if(openSessions.length===0){
@@ -526,9 +526,10 @@ function renderSessions(){
  }
 
  const visibleSessions=allSessions.filter(s=>
-  s.status!=="closed"||
-  ["running","paused","finished"].includes(s.gameStatus)
- );
+  s.status==="open"&&(!s.gameStatus||s.gameStatus==="ready")||
+  s.gameStatus==="running"||
+  s.gameStatus==="paused"
+ ).slice(0,1);
 
  list.innerHTML="";
  if(visibleSessions.length===0){
