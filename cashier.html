@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -155,7 +156,7 @@ import {
  signInWithEmailAndPassword,signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 import {
- collection,doc,getDoc,query,where,onSnapshot,runTransaction,
+ collection,doc,getDoc,getDocs,query,where,onSnapshot,runTransaction,
  serverTimestamp,addDoc,updateDoc
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
@@ -167,7 +168,6 @@ let sessionsUnsubscribe=null;
 let ticketsUnsubscribe=null;
 let allSessions=[];
 
-/* DRAW ENGINE TIMER CONTROL */
 const drawTimers=new Map();
 const drawBusy=new Set();
 
@@ -272,63 +272,90 @@ async function changeGameStatus(sessionId,newStatus){
  }catch(error){showMessage("sessionMessage",error.message);}
 }
 
+/* FIXED START GAME FUNCTION */
 async function startGame(sessionId){
  const session=allSessions.find(s=>s.id===sessionId);
  if(!session)return;
+
  if(session.createdBy!==currentUser.uid){
   showMessage("sessionMessage","Only the session owner can start this game.");
   return;
  }
+
  if(["running","paused","finished"].includes(session.gameStatus)){
   showMessage("sessionMessage","This game has already started.");
   return;
  }
+
  if(!confirm("Start this game now? Ticket registration will close automatically."))return;
 
  const button=document.querySelector('[data-start="'+sessionId+'"]');
  if(button){button.disabled=true;button.textContent="STARTING...";}
 
  try{
+  // Firestore query is read outside the transaction
+  const ticketsQuery=query(
+   collection(db,"tickets"),
+   where("sessionId","==",sessionId)
+  );
+
+  const ticketSnap=await getDocs(ticketsQuery);
+
+  if(ticketSnap.empty){
+   throw new Error("There are no registered tickets in this game.");
+  }
+
+  let winnerId=session.winnerTicketId||"";
+  let method="ADMIN SELECTION";
+
+  if(winnerId){
+   const selectedDoc=ticketSnap.docs.find(d=>d.id===winnerId);
+   if(!selectedDoc){
+    throw new Error("The Admin-selected ticket was not found in this game.");
+   }
+  }else{
+   method="SYSTEM SELECTION";
+   const chosen=ticketSnap.docs[
+    Math.floor(Math.random()*ticketSnap.docs.length)
+   ];
+   winnerId=chosen.id;
+  }
+
+  const winnerRef=doc(db,"tickets",winnerId);
+
+  const totalStakes=ticketSnap.docs.reduce(
+   (sum,d)=>sum+Number(d.data().stake||0),0
+  );
+
+  const systemShare=Math.round(totalStakes*0.25*100)/100;
+  const prizePool=Math.round(totalStakes*0.75*100)/100;
+
   await runTransaction(db,async transaction=>{
    const sessionRef=doc(db,"gameSessions",sessionId);
+
    const sessionSnap=await transaction.get(sessionRef);
    if(!sessionSnap.exists())throw new Error("Game session not found.");
+
    const current=sessionSnap.data();
 
    if(["running","paused","finished"].includes(current.gameStatus)){
     throw new Error("This game has already started.");
    }
 
-   const ticketsQuery=query(collection(db,"tickets"),where("sessionId","==",sessionId));
-   const ticketSnap=await transaction.get(ticketsQuery);
-   if(ticketSnap.empty)throw new Error("There are no registered tickets in this game.");
+   const winnerSnap=await transaction.get(winnerRef);
+   if(!winnerSnap.exists())throw new Error("Winning ticket not found.");
 
-   let winnerId=current.winnerTicketId||"";
-   let method="ADMIN SELECTION";
+   const winner=winnerSnap.data();
 
-   if(winnerId){
-    const selectedDoc=ticketSnap.docs.find(d=>d.id===winnerId);
-    if(!selectedDoc)throw new Error("The Admin-selected ticket was not found in this game.");
-   }else{
-    method="SYSTEM SELECTION";
-    const candidates=ticketSnap.docs;
-    const chosen=candidates[Math.floor(Math.random()*candidates.length)];
-    winnerId=chosen.id;
+   if(winner.sessionId!==sessionId){
+    throw new Error("Winning ticket does not belong to this game.");
    }
 
-   const winnerDoc=ticketSnap.docs.find(d=>d.id===winnerId);
-   if(!winnerDoc)throw new Error("Winning ticket not found.");
+   const winnerNumbers=winner.numbers;
 
-   const winnerNumbers=winnerDoc.data().numbers;
    if(!Array.isArray(winnerNumbers)||winnerNumbers.length!==3){
     throw new Error("Winning ticket must contain exactly 3 numbers.");
    }
-
-   const totalStakes=ticketSnap.docs.reduce(
-    (sum,d)=>sum+Number(d.data().stake||0),0
-   );
-   const systemShare=Math.round(totalStakes*0.25*100)/100;
-   const prizePool=Math.round(totalStakes*0.75*100)/100;
 
    transaction.update(sessionRef,{
     status:"closed",
@@ -351,6 +378,7 @@ async function startGame(sessionId){
   });
 
   showMessage("sessionMessage","Game started successfully. Draw Engine is running.","success");
+
  }catch(error){
   showMessage("sessionMessage",error.message);
  }finally{
