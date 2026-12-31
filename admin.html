@@ -797,12 +797,14 @@ async function confirmCashReceived(cashierUid,button){
    transaction.update(collectionRef,{
     balance:0,
     updatedAt:serverTimestamp(),
-    lastReceiptId:receiptRef.id
+    lastReceiptId:receiptRef.id,
+    lastChangeType:"received"
    });
   });
 
   alert("Collection received successfully. Receipt saved.");
  }catch(error){
+  console.error("Collection receipt error:",error);
   alert("Could not confirm collection: "+error.message);
  }finally{
   button.disabled=false;
