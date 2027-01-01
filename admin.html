@@ -52,6 +52,14 @@ h1{font-size:25px}
 .form-actions{margin-top:20px}
 .form-message{font-size:13px;margin-top:13px;line-height:1.5}
 .session-list{display:grid;gap:12px}
+.session-record-toggle{
+width:100%;display:flex;justify-content:space-between;align-items:center;
+background:#101D32;color:var(--gold);border:1px solid #8a7043;
+padding:16px 18px;text-align:left;font-size:14px;letter-spacing:.5px;
+}
+.session-record-toggle:hover{background:#263954}
+.session-record-arrow{font-size:22px;line-height:1;color:var(--gold)}
+.session-record-content{margin-top:16px}
 .session-card{background:#101D32;border:1px solid #354962;border-radius:10px;padding:16px}
 .session-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .session-name{font-size:16px;font-weight:bold}
@@ -187,8 +195,20 @@ Game sessions, tickets and cashier collection records are stored in Cloud Firest
 </section>
 
 <section class="section">
-<h2>Game Session Records</h2>
-<div id="sessionList" class="session-list"><p class="empty">Loading game sessions...</p></div>
+<button
+type="button"
+class="session-record-toggle"
+id="sessionRecordToggle"
+aria-expanded="false"
+aria-controls="sessionRecordContent">
+<span>GAME SESSION RECORDS</span>
+<span class="session-record-arrow" id="sessionRecordArrow">＋</span>
+</button>
+<div id="sessionRecordContent" class="session-record-content hidden">
+<div id="sessionList" class="session-list">
+<p class="empty">Loading game sessions...</p>
+</div>
+</div>
 </section>
 
 <section class="section" id="tickets">
@@ -261,6 +281,17 @@ Game sessions, tickets and cashier collection records are stored in Cloud Firest
 
 <script type="module">
 const $=id=>document.getElementById(id);
+
+const sessionRecordToggle=$("sessionRecordToggle");
+const sessionRecordContent=$("sessionRecordContent");
+const sessionRecordArrow=$("sessionRecordArrow");
+
+sessionRecordToggle.addEventListener("click",()=>{
+ const isOpening=sessionRecordContent.classList.contains("hidden");
+ sessionRecordContent.classList.toggle("hidden");
+ sessionRecordToggle.setAttribute("aria-expanded",String(isOpening));
+ sessionRecordArrow.textContent=isOpening?"−":"＋";
+});
 
 const loginScreen=$("loginScreen");
 const dashboard=$("dashboard");
