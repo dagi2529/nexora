@@ -195,12 +195,7 @@ Game sessions, tickets and cashier collection records are stored in Cloud Firest
 </section>
 
 <section class="section">
-<button
-type="button"
-class="session-record-toggle"
-id="sessionRecordToggle"
-aria-expanded="false"
-aria-controls="sessionRecordContent">
+<button type="button" class="session-record-toggle" id="sessionRecordToggle" aria-expanded="false" aria-controls="sessionRecordContent">
 <span>GAME SESSION RECORDS</span>
 <span class="session-record-arrow" id="sessionRecordArrow">＋</span>
 </button>
@@ -228,12 +223,10 @@ aria-controls="sessionRecordContent">
 </div>
 <div class="table-wrap">
 <table>
-<thead>
-<tr>
+<thead><tr>
 <th>TICKET ID</th><th>NUMBERS</th><th>STAKE</th><th>SESSION ID</th>
 <th>CASHIER UID</th><th>STATUS</th><th>PAID AMOUNT</th><th>CREATED</th>
-</tr>
-</thead>
+</tr></thead>
 <tbody id="ticketTableBody">
 <tr><td colspan="8" class="empty">Loading tickets...</td></tr>
 </tbody>
@@ -256,12 +249,10 @@ aria-controls="sessionRecordContent">
 </div>
 <div class="table-wrap">
 <table style="min-width:650px">
-<thead>
-<tr>
+<thead><tr>
 <th>DATE</th><th>RECEIPT ID</th><th>CASHIER UID</th>
 <th>AMOUNT RECEIVED</th><th>RECEIVED BY ADMIN</th>
-</tr>
-</thead>
+</tr></thead>
 <tbody id="receiptTableBody">
 <tr><td colspan="5" class="empty">Loading receipt history...</td></tr>
 </tbody>
@@ -314,6 +305,8 @@ let allTickets=[];
 let allCashiers=[];
 let collectionBalances={};
 let allReceipts=[];
+let verifiedAdminUid=null;
+let adminVerificationInProgress=false;
 
 function showLogin(message=""){
  dashboard.classList.add("hidden");
@@ -914,30 +907,50 @@ try{
  firestoreModules={db,doc,getDoc,collection,addDoc,getDocs,query,where,onSnapshot,updateDoc,serverTimestamp,arrayUnion,runTransaction};
 
  async function verifyAdmin(user){
-  const userDoc=await getDoc(doc(db,"users",user.uid));
-  if(!userDoc.exists()||userDoc.data().role!=="admin"){
-   await signOut(auth);
-   currentUser=null;
-   showLogin("Access denied: Admin role not found.");
-   return;
+  if(verifiedAdminUid===user.uid)return;
+  if(adminVerificationInProgress)return;
+
+  adminVerificationInProgress=true;
+  try{
+   const userDoc=await getDoc(doc(db,"users",user.uid));
+   if(!userDoc.exists()||userDoc.data().role!=="admin"){
+    currentUser=null;
+    verifiedAdminUid=null;
+    await signOut(auth);
+    showLogin("Access denied: Admin role not found.");
+    return;
+   }
+
+   currentUser=user;
+   verifiedAdminUid=user.uid;
+   showDashboard();
+
+   listenToSessions();
+   listenToTickets();
+   listenToCashiers();
+   listenToCollections();
+   listenToReceipts();
+  }finally{
+   adminVerificationInProgress=false;
   }
-  currentUser=user;
-  showDashboard();
-  listenToSessions();
-  listenToTickets();
-  listenToCashiers();
-  listenToCollections();
-  listenToReceipts();
  }
 
  loginForm.addEventListener("submit",async event=>{
   event.preventDefault();
+  if(loginButton.disabled)return;
+
   loginButton.disabled=true;
   loginButton.textContent="Signing in...";
   loginMessage.textContent="";
+
   try{
-   const result=await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
-   await verifyAdmin(result.user);
+   // Firebase Auth state listener handles Admin verification and dashboard display.
+   // Do not call verifyAdmin here; doing so causes duplicate dashboard initialization.
+   await signInWithEmailAndPassword(
+    auth,
+    $("email").value.trim(),
+    $("password").value
+   );
   }catch(error){
    loginMessage.textContent="ERROR: "+(error.code||"")+" - "+error.message;
   }finally{
@@ -983,6 +996,7 @@ try{
   collectionBalances={};
   allReceipts=[];
   currentUser=null;
+  verifiedAdminUid=null;
   await signOut(auth);
   showLogin();
  });
@@ -997,12 +1011,16 @@ try{
    collectionBalances={};
    allReceipts=[];
    currentUser=null;
+   verifiedAdminUid=null;
    showLogin();
    return;
   }
+
   try{
    await verifyAdmin(user);
   }catch(error){
+   currentUser=null;
+   verifiedAdminUid=null;
    showLogin("ERROR: "+error.message);
   }
  });
