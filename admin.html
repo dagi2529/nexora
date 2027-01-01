@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -52,11 +51,7 @@ h1{font-size:25px}
 .form-actions{margin-top:20px}
 .form-message{font-size:13px;margin-top:13px;line-height:1.5}
 .session-list{display:grid;gap:12px}
-.session-record-toggle{
-width:100%;display:flex;justify-content:space-between;align-items:center;
-background:#101D32;color:var(--gold);border:1px solid #8a7043;
-padding:16px 18px;text-align:left;font-size:14px;letter-spacing:.5px;
-}
+.session-record-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;background:#101D32;color:var(--gold);border:1px solid #8a7043;padding:16px 18px;text-align:left;font-size:14px;letter-spacing:.5px}
 .session-record-toggle:hover{background:#263954}
 .session-record-arrow{font-size:22px;line-height:1;color:var(--gold)}
 .session-record-content{margin-top:16px}
@@ -180,15 +175,11 @@ Game sessions, tickets and cashier collection records are stored in Cloud Firest
 <section class="section" id="games">
 <h2>Create Game Session</h2>
 <form id="sessionForm">
-<div class="form-grid">
-<div>
+<div class="form-grid"><div>
 <label for="sessionName">Game Session Name</label>
 <input id="sessionName" type="text" maxlength="50" required placeholder="Example: Game 001">
-</div>
-</div>
-<div class="form-actions">
-<button class="primary" id="createSessionButton" type="submit">Create Game Session</button>
-</div>
+</div></div>
+<div class="form-actions"><button class="primary" id="createSessionButton" type="submit">Create Game Session</button></div>
 <p class="form-message" id="sessionMessage"></p>
 </form>
 <p class="small-note">A new session starts with ticket registration OPEN. Cashiers choose the stake amount for each ticket.</p>
@@ -196,13 +187,10 @@ Game sessions, tickets and cashier collection records are stored in Cloud Firest
 
 <section class="section">
 <button type="button" class="session-record-toggle" id="sessionRecordToggle" aria-expanded="false" aria-controls="sessionRecordContent">
-<span>GAME SESSION RECORDS</span>
-<span class="session-record-arrow" id="sessionRecordArrow">＋</span>
+<span>GAME SESSION RECORDS</span><span class="session-record-arrow" id="sessionRecordArrow">＋</span>
 </button>
 <div id="sessionRecordContent" class="session-record-content hidden">
-<div id="sessionList" class="session-list">
-<p class="empty">Loading game sessions...</p>
-</div>
+<div id="sessionList" class="session-list"><p class="empty">Loading game sessions...</p></div>
 </div>
 </section>
 
@@ -306,7 +294,8 @@ let allCashiers=[];
 let collectionBalances={};
 let allReceipts=[];
 let verifiedAdminUid=null;
-let adminVerificationInProgress=false;
+let authGeneration=0;
+let pendingAuthMessage="";
 
 function showLogin(message=""){
  dashboard.classList.add("hidden");
@@ -317,6 +306,36 @@ function showLogin(message=""){
 function showDashboard(){
  loginScreen.classList.add("hidden");
  dashboard.classList.remove("hidden");
+}
+
+function stopAllAdminListeners(){
+ [
+  stopSessionListener,
+  stopTicketListener,
+  stopUserListener,
+  stopCollectionListener,
+  stopReceiptListener
+ ].forEach(stop=>{
+  if(typeof stop==="function"){
+   try{stop();}catch(error){console.error("Listener cleanup error:",error);}
+  }
+ });
+
+ stopSessionListener=null;
+ stopTicketListener=null;
+ stopUserListener=null;
+ stopCollectionListener=null;
+ stopReceiptListener=null;
+}
+
+function clearAdminData(){
+ stopAllAdminListeners();
+ allTickets=[];
+ allCashiers=[];
+ collectionBalances={};
+ allReceipts=[];
+ currentUser=null;
+ verifiedAdminUid=null;
 }
 
 function showSessionMessage(message,success=false){
@@ -450,11 +469,13 @@ function renderSessions(snapshot){
 
 async function controlGame(session,action,button){
  if(!currentUser)return;
+
  const messages={
   stop:"Stop this game now?",
   resume:"Resume this game?",
   restart:"Restart this game from the beginning? The previous run will be preserved in game history."
  };
+
  if(!confirm(messages[action]))return;
 
  button.disabled=true;
@@ -464,27 +485,46 @@ async function controlGame(session,action,button){
   const {doc,getDoc,updateDoc,serverTimestamp,arrayUnion,db}=firestoreModules;
   const sessionRef=doc(db,"gameSessions",session.id);
   const snap=await getDoc(sessionRef);
+
   if(!snap.exists())throw new Error("Game session not found.");
+
   const data=snap.data();
+
   if(!data.winnerTicketId)throw new Error("Winning ticket must be selected first.");
   if(data.status!=="closed")throw new Error("Ticket registration must be closed first.");
 
   const now=serverTimestamp();
-  const base={adminControlAt:now,adminControlBy:currentUser.uid,adminControlAction:action};
+  const base={
+   adminControlAt:now,
+   adminControlBy:currentUser.uid,
+   adminControlAction:action
+  };
 
   if(action==="stop"){
    if(data.gameStatus!=="running")throw new Error("Only a running game can be stopped.");
-   await updateDoc(sessionRef,{...base,gameStatus:"paused",pausedAt:now,pausedBy:currentUser.uid});
+   await updateDoc(sessionRef,{
+    ...base,
+    gameStatus:"paused",
+    pausedAt:now,
+    pausedBy:currentUser.uid
+   });
   }
 
   if(action==="resume"){
    if(data.gameStatus!=="paused")throw new Error("Only a paused game can be resumed.");
-   await updateDoc(sessionRef,{...base,gameStatus:"running",resumedAt:now,resumedBy:currentUser.uid});
+   await updateDoc(sessionRef,{
+    ...base,
+    gameStatus:"running",
+    resumedAt:now,
+    resumedBy:currentUser.uid
+   });
   }
 
   if(action==="restart"){
-   if(data.gameStatus!=="running"&&data.gameStatus!=="paused")
+   if(data.gameStatus!=="running"&&data.gameStatus!=="paused"){
     throw new Error("Game must be running or paused before restart.");
+   }
+
    const oldRun={
     gameRun:data.gameRun||1,
     gameStatus:data.gameStatus,
@@ -493,12 +533,18 @@ async function controlGame(session,action,button){
     archivedAt:new Date().toISOString(),
     archivedBy:currentUser.uid
    };
+
    await updateDoc(sessionRef,{
-    ...base,gameHistory:arrayUnion(oldRun),
-    gameRun:(data.gameRun||1)+1,gameStatus:"running",
-    drawnNumbers:[],restartedAt:now,restartedBy:currentUser.uid
+    ...base,
+    gameHistory:arrayUnion(oldRun),
+    gameRun:(data.gameRun||1)+1,
+    gameStatus:"running",
+    drawnNumbers:[],
+    restartedAt:now,
+    restartedBy:currentUser.uid
    });
   }
+
   alert(action.toUpperCase()+" completed successfully.");
  }catch(error){
   alert("Could not "+action+" game: "+error.message);
@@ -510,12 +556,16 @@ async function controlGame(session,action,button){
 async function closeSession(sessionId,button){
  if(!currentUser)return;
  if(!confirm("Close ticket registration for this game session?"))return;
+
  button.disabled=true;
  button.textContent="Closing...";
+
  try{
   const {doc,updateDoc,serverTimestamp,db}=firestoreModules;
   await updateDoc(doc(db,"gameSessions",sessionId),{
-   status:"closed",closedAt:serverTimestamp(),closedBy:currentUser.uid
+   status:"closed",
+   closedAt:serverTimestamp(),
+   closedBy:currentUser.uid
   });
  }catch(error){
   alert("Could not close session: "+error.message);
@@ -527,10 +577,16 @@ async function closeSession(sessionId,button){
 async function showTicketSelection(session,card,button){
  button.disabled=true;
  button.textContent="Loading tickets...";
+
  try{
   const {collection,query,where,getDocs,db}=firestoreModules;
-  const ticketQuery=query(collection(db,"tickets"),where("sessionId","==",session.id));
+  const ticketQuery=query(
+   collection(db,"tickets"),
+   where("sessionId","==",session.id)
+  );
+
   const ticketSnapshot=await getDocs(ticketQuery);
+
   if(ticketSnapshot.empty){
    alert("There are no registered tickets in this game session.");
    button.disabled=false;
@@ -539,23 +595,31 @@ async function showTicketSelection(session,card,button){
   }
 
   const tickets=ticketSnapshot.docs.map(item=>item.data());
+
   const box=document.createElement("div");
   box.className="winner-box";
+
   const heading=document.createElement("h3");
   heading.textContent="SELECT WINNING TICKET";
+
   const label=document.createElement("label");
   label.textContent="Choose one registered ticket";
+
   const select=document.createElement("select");
+
   const placeholder=document.createElement("option");
   placeholder.value="";
   placeholder.textContent="Select Ticket ID";
   select.appendChild(placeholder);
 
   tickets.sort((a,b)=>String(a.ticketId).localeCompare(String(b.ticketId)));
+
   tickets.forEach(ticket=>{
    const option=document.createElement("option");
    option.value=ticket.ticketId;
-   option.textContent=ticket.ticketId+" — "+(Array.isArray(ticket.numbers)?ticket.numbers.join(", "):"")+" — "+Number(ticket.stake).toLocaleString()+" ETB";
+   option.textContent=ticket.ticketId+" — "+
+    (Array.isArray(ticket.numbers)?ticket.numbers.join(", "):"")+
+    " — "+Number(ticket.stake).toLocaleString()+" ETB";
    select.appendChild(option);
   });
 
@@ -563,6 +627,7 @@ async function showTicketSelection(session,card,button){
   saveButton.className="select-btn";
   saveButton.textContent="CONFIRM WINNING TICKET";
   saveButton.disabled=true;
+
   select.addEventListener("change",()=>saveButton.disabled=!select.value);
   saveButton.addEventListener("click",()=>saveWinningTicket(session,select.value,saveButton));
 
@@ -578,6 +643,7 @@ async function showTicketSelection(session,card,button){
   const actions=document.createElement("div");
   actions.className="session-actions";
   actions.append(saveButton,cancelButton);
+
   box.append(heading,label,select,actions);
   card.appendChild(box);
   button.textContent="Selection Opened";
@@ -590,27 +656,39 @@ async function showTicketSelection(session,card,button){
 
 async function saveWinningTicket(session,ticketId,button){
  if(!currentUser||!ticketId)return;
+
  if(!confirm("Confirm "+ticketId+" as the winning ticket for "+session.name+"? This selection will be recorded."))return;
+
  button.disabled=true;
  button.textContent="Saving...";
+
  try{
   const {doc,getDoc,updateDoc,serverTimestamp,db}=firestoreModules;
   const sessionRef=doc(db,"gameSessions",session.id);
   const sessionSnap=await getDoc(sessionRef);
+
   if(!sessionSnap.exists())throw new Error("Game session not found.");
+
   const sessionData=sessionSnap.data();
+
   if(sessionData.status!=="closed")throw new Error("Ticket registration must be closed first.");
   if(sessionData.winnerTicketId)throw new Error("A winning ticket has already been selected.");
 
   const ticketSnap=await getDoc(doc(db,"tickets",ticketId));
+
   if(!ticketSnap.exists())throw new Error("Selected ticket no longer exists.");
-  if(ticketSnap.data().sessionId!==session.id)throw new Error("Ticket does not belong to this game session.");
+  if(ticketSnap.data().sessionId!==session.id){
+   throw new Error("Ticket does not belong to this game session.");
+  }
 
   await updateDoc(sessionRef,{
-   winnerTicketId:ticketId,winnerSelectedAt:serverTimestamp(),
-   winnerSelectedBy:currentUser.uid,winnerSelectionStatus:"selected",
+   winnerTicketId:ticketId,
+   winnerSelectedAt:serverTimestamp(),
+   winnerSelectedBy:currentUser.uid,
+   winnerSelectionStatus:"selected",
    winnerSelectionMethod:"ADMIN SELECTION"
   });
+
   alert("Winning ticket selection saved: "+ticketId);
  }catch(error){
   alert("Could not save winning ticket: "+error.message);
@@ -623,8 +701,10 @@ async function saveWinningTicket(session,ticketId,button){
 function renderTickets(){
  const search=$("ticketSearch").value.trim().toLowerCase();
  const filter=$("ticketFilter").value;
+
  const paidCount=allTickets.filter(t=>t.payoutStatus==="paid").length;
  const unpaidCount=allTickets.length-paidCount;
+
  $("totalTickets").textContent=allTickets.length;
  $("paidTicketCount").textContent=paidCount;
  $("unpaidTicketCount").textContent=unpaidCount;
@@ -633,12 +713,19 @@ function renderTickets(){
   const id=String(ticket.ticketId||ticket.id||"").toLowerCase();
   const sessionId=String(ticket.sessionId||"").toLowerCase();
   const cashier=String(ticket.cashierUid||"").toLowerCase();
-  const matchesSearch=!search||id.includes(search)||sessionId.includes(search)||cashier.includes(search);
-  const matchesFilter=filter==="all"||(filter==="paid"&&ticket.payoutStatus==="paid")||(filter==="unpaid"&&ticket.payoutStatus!=="paid");
+
+  const matchesSearch=!search||
+   id.includes(search)||sessionId.includes(search)||cashier.includes(search);
+
+  const matchesFilter=filter==="all"||
+   (filter==="paid"&&ticket.payoutStatus==="paid")||
+   (filter==="unpaid"&&ticket.payoutStatus!=="paid");
+
   return matchesSearch&&matchesFilter;
  });
 
  $("ticketResultCount").textContent=filtered.length;
+
  const tbody=$("ticketTableBody");
  tbody.replaceChildren();
 
@@ -647,7 +734,8 @@ function renderTickets(){
   const cell=document.createElement("td");
   cell.colSpan=8;
   cell.className="empty";
-  cell.textContent=allTickets.length===0?"No tickets registered yet.":"No matching tickets found.";
+  cell.textContent=allTickets.length===0?
+   "No tickets registered yet.":"No matching tickets found.";
   row.appendChild(cell);
   tbody.appendChild(row);
   return;
@@ -655,13 +743,16 @@ function renderTickets(){
 
  filtered.forEach(ticket=>{
   const row=document.createElement("tr");
+
   function addCell(value,className=""){
    const cell=document.createElement("td");
    cell.textContent=value;
    if(className)cell.className=className;
    row.appendChild(cell);
   }
+
   const isPaid=ticket.payoutStatus==="paid";
+
   addCell(String(ticket.ticketId||ticket.id||"—"),"ticket-id");
   addCell(Array.isArray(ticket.numbers)?ticket.numbers.join(", "):"—");
   addCell(formatMoney(ticket.stake));
@@ -670,31 +761,45 @@ function renderTickets(){
   addCell(isPaid?"PAID":"UNPAID",isPaid?"paid":"unpaid");
   addCell(isPaid?formatMoney(ticket.paidAmount):"—");
   addCell(formatDate(ticket.createdAt));
+
   tbody.appendChild(row);
  });
 }
 
 function listenToTickets(){
  if(stopTicketListener)stopTicketListener();
+
  const {collection,onSnapshot,db}=firestoreModules;
+
  stopTicketListener=onSnapshot(collection(db,"tickets"),snapshot=>{
   allTickets=snapshot.docs.map(item=>({id:item.id,...item.data()}));
-  allTickets.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+
+  allTickets.sort((a,b)=>
+   (b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0)
+  );
+
   renderTickets();
-  $("ticketStatusMessage").textContent="Live connection active. Ticket records update automatically.";
+  $("ticketStatusMessage").textContent=
+   "Live connection active. Ticket records update automatically.";
  },error=>{
-  $("ticketTableBody").innerHTML='<tr><td colspan="8" class="ticket-error"></td></tr>';
-  $("ticketTableBody").querySelector("td").textContent="Could not load tickets: "+error.message;
+  $("ticketTableBody").innerHTML=
+   '<tr><td colspan="8" class="ticket-error"></td></tr>';
+  $("ticketTableBody").querySelector("td").textContent=
+   "Could not load tickets: "+error.message;
   $("ticketStatusMessage").textContent="Ticket connection failed.";
  });
 }
 
 function listenToSessions(){
  if(stopSessionListener)stopSessionListener();
+
  const {collection,onSnapshot,db}=firestoreModules;
- stopSessionListener=onSnapshot(collection(db,"gameSessions"),renderSessions,error=>{
-  sessionList.textContent="Could not load sessions: "+error.message;
- });
+
+ stopSessionListener=onSnapshot(
+  collection(db,"gameSessions"),
+  renderSessions,
+  error=>{sessionList.textContent="Could not load sessions: "+error.message;}
+ );
 }
 
 /* CASHIER LIST AND COLLECTION BALANCES */
@@ -706,9 +811,11 @@ function listenToCashiers(){
   allCashiers=snapshot.docs
    .filter(d=>d.data().role==="cashier")
    .map(d=>({uid:d.id,...d.data()}));
+
   renderCashiers();
  },error=>{
-  $("cashierList").textContent="Could not load cashier accounts: "+error.message;
+  $("cashierList").textContent=
+   "Could not load cashier accounts: "+error.message;
  });
 }
 
@@ -721,13 +828,15 @@ function listenToCollections(){
   snapshot.forEach(d=>collectionBalances[d.id]=d.data());
   renderCashiers();
  },error=>{
-  $("cashierList").textContent="Could not load collection balances: "+error.message;
+  $("cashierList").textContent=
+   "Could not load collection balances: "+error.message;
  });
 }
 
 function renderCashiers(){
  const container=$("cashierList");
  if(!container)return;
+
  container.replaceChildren();
 
  if(!allCashiers.length){
@@ -774,9 +883,9 @@ function renderCashiers(){
 
   const note=document.createElement("div");
   note.className="receipt-note";
-  note.textContent=balance>0
-   ?"Confirm only after physically receiving this amount from the cashier."
-   :"No outstanding collection.";
+  note.textContent=balance>0?
+   "Confirm only after physically receiving this amount from the cashier.":
+   "No outstanding collection.";
 
   card.append(top,uid,amount,button,note);
   container.appendChild(card);
@@ -788,7 +897,10 @@ async function confirmCashReceived(cashierUid,button){
 
  const {doc,collection,runTransaction,serverTimestamp,db}=firestoreModules;
 
- if(!confirm("Have you physically received the full collection from cashier "+cashierUid+"? This will reset the current collection to 0 ETB and save a permanent receipt."))return;
+ if(!confirm(
+  "Have you physically received the full collection from cashier "+
+  cashierUid+"? This will reset the current collection to 0 ETB and save a permanent receipt."
+ ))return;
 
  button.disabled=true;
  button.textContent="PROCESSING...";
@@ -800,7 +912,9 @@ async function confirmCashReceived(cashierUid,button){
   await runTransaction(db,async transaction=>{
    const collectionSnap=await transaction.get(collectionRef);
 
-   if(!collectionSnap.exists())throw new Error("Cashier collection record not found.");
+   if(!collectionSnap.exists()){
+    throw new Error("Cashier collection record not found.");
+   }
 
    const data=collectionSnap.data();
    const amount=Number(data.balance||0);
@@ -843,11 +957,17 @@ function listenToReceipts(){
 
  stopReceiptListener=onSnapshot(collection(db,"collectionReceipts"),snapshot=>{
   allReceipts=snapshot.docs.map(d=>({id:d.id,...d.data()}));
-  allReceipts.sort((a,b)=>(b.receivedAt?.toMillis?.()||0)-(a.receivedAt?.toMillis?.()||0));
+
+  allReceipts.sort((a,b)=>
+   (b.receivedAt?.toMillis?.()||0)-(a.receivedAt?.toMillis?.()||0)
+  );
+
   renderReceipts();
  },error=>{
-  $("receiptTableBody").innerHTML='<tr><td colspan="5" class="ticket-error"></td></tr>';
-  $("receiptTableBody").querySelector("td").textContent="Could not load receipt history: "+error.message;
+  $("receiptTableBody").innerHTML=
+   '<tr><td colspan="5" class="ticket-error"></td></tr>';
+  $("receiptTableBody").querySelector("td").textContent=
+   "Could not load receipt history: "+error.message;
   $("receiptStatusMessage").textContent="Receipt connection failed.";
  });
 }
@@ -856,7 +976,10 @@ function renderReceipts(){
  const tbody=$("receiptTableBody");
  tbody.replaceChildren();
 
- const total=allReceipts.reduce((sum,r)=>sum+Number(r.amount||0),0);
+ const total=allReceipts.reduce(
+  (sum,r)=>sum+Number(r.amount||0),0
+ );
+
  $("totalReceived").textContent=formatMoney(total);
  $("receiptCount").textContent=allReceipts.length;
 
@@ -874,6 +997,7 @@ function renderReceipts(){
 
  allReceipts.forEach(receipt=>{
   const row=document.createElement("tr");
+
   const values=[
    formatDate(receipt.receivedAt),
    receipt.receiptId||receipt.id,
@@ -881,15 +1005,19 @@ function renderReceipts(){
    formatMoney(receipt.amount),
    receipt.receivedBy||"—"
   ];
+
   values.forEach((value,index)=>{
    const cell=document.createElement("td");
    cell.textContent=value;
    if(index===3)cell.className="receipt-amount";
    row.appendChild(cell);
   });
+
   tbody.appendChild(row);
  });
- $("receiptStatusMessage").textContent="Permanent receipt history. Records are not removed when collection is reset.";
+
+ $("receiptStatusMessage").textContent=
+  "Permanent receipt history. Records are not removed when collection is reset.";
 }
 
 $("ticketSearch").addEventListener("input",renderTickets);
@@ -897,46 +1025,60 @@ $("ticketFilter").addEventListener("change",renderTickets);
 
 try{
  const {auth,db}=await import("./firebase-config.js");
- const {signInWithEmailAndPassword,signOut,onAuthStateChanged}
-  =await import("https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js");
+
+ const {
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+ }=await import(
+  "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js"
+ );
+
  const {
   doc,getDoc,collection,addDoc,getDocs,query,where,
   onSnapshot,updateDoc,serverTimestamp,arrayUnion,runTransaction
- }=await import("https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js");
+ }=await import(
+  "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js"
+ );
 
- firestoreModules={db,doc,getDoc,collection,addDoc,getDocs,query,where,onSnapshot,updateDoc,serverTimestamp,arrayUnion,runTransaction};
+ firestoreModules={
+  db,doc,getDoc,collection,addDoc,getDocs,query,where,
+  onSnapshot,updateDoc,serverTimestamp,arrayUnion,runTransaction
+ };
 
- async function verifyAdmin(user){
-  if(verifiedAdminUid===user.uid)return;
-  if(adminVerificationInProgress)return;
+ async function verifyAdmin(user,generation){
+  const userDoc=await getDoc(doc(db,"users",user.uid));
 
-  adminVerificationInProgress=true;
-  try{
-   const userDoc=await getDoc(doc(db,"users",user.uid));
-   if(!userDoc.exists()||userDoc.data().role!=="admin"){
-    currentUser=null;
-    verifiedAdminUid=null;
-    await signOut(auth);
-    showLogin("Access denied: Admin role not found.");
-    return;
-   }
+  // Ignore old verification results.
+  if(generation!==authGeneration)return;
+  if(auth.currentUser?.uid!==user.uid)return;
 
-   currentUser=user;
-   verifiedAdminUid=user.uid;
-   showDashboard();
-
-   listenToSessions();
-   listenToTickets();
-   listenToCashiers();
-   listenToCollections();
-   listenToReceipts();
-  }finally{
-   adminVerificationInProgress=false;
+  if(!userDoc.exists()||userDoc.data().role!=="admin"){
+   pendingAuthMessage="Access denied: Admin role not found.";
+   await signOut(auth);
+   return;
   }
+
+  // Avoid initializing the same verified account twice.
+  if(currentUser?.uid===user.uid&&verifiedAdminUid===user.uid){
+   return;
+  }
+
+  currentUser=user;
+  verifiedAdminUid=user.uid;
+
+  showDashboard();
+
+  listenToSessions();
+  listenToTickets();
+  listenToCashiers();
+  listenToCollections();
+  listenToReceipts();
  }
 
  loginForm.addEventListener("submit",async event=>{
   event.preventDefault();
+
   if(loginButton.disabled)return;
 
   loginButton.disabled=true;
@@ -944,15 +1086,14 @@ try{
   loginMessage.textContent="";
 
   try{
-   // Firebase Auth state listener handles Admin verification and dashboard display.
-   // Do not call verifyAdmin here; doing so causes duplicate dashboard initialization.
    await signInWithEmailAndPassword(
     auth,
     $("email").value.trim(),
     $("password").value
    );
   }catch(error){
-   loginMessage.textContent="ERROR: "+(error.code||"")+" - "+error.message;
+   loginMessage.textContent=
+    "ERROR: "+(error.code||"")+" - "+error.message;
   }finally{
    loginButton.disabled=false;
    loginButton.textContent="Sign In";
@@ -961,22 +1102,31 @@ try{
 
  sessionForm.addEventListener("submit",async event=>{
   event.preventDefault();
+
   if(!currentUser){
    showSessionMessage("Admin login required.");
    return;
   }
+
   const name=$("sessionName").value.trim();
+
   if(!name){
    showSessionMessage("Enter a game session name.");
    return;
   }
+
   createSessionButton.disabled=true;
   createSessionButton.textContent="Creating...";
   showSessionMessage("");
+
   try{
    await addDoc(collection(db,"gameSessions"),{
-    name,status:"open",createdAt:serverTimestamp(),createdBy:currentUser.uid
+    name,
+    status:"open",
+    createdAt:serverTimestamp(),
+    createdBy:currentUser.uid
    });
+
    sessionForm.reset();
    showSessionMessage("Game session created successfully.",true);
   }catch(error){
@@ -988,40 +1138,57 @@ try{
  });
 
  $("logoutButton").addEventListener("click",async()=>{
-  [stopSessionListener,stopTicketListener,stopUserListener,stopCollectionListener,stopReceiptListener]
-   .forEach(stop=>{if(stop)stop();});
-  stopSessionListener=stopTicketListener=stopUserListener=stopCollectionListener=stopReceiptListener=null;
-  allTickets=[];
-  allCashiers=[];
-  collectionBalances={};
-  allReceipts=[];
-  currentUser=null;
-  verifiedAdminUid=null;
-  await signOut(auth);
-  showLogin();
+  const button=$("logoutButton");
+
+  button.disabled=true;
+  button.textContent="Signing out...";
+
+  try{
+   await signOut(auth);
+  }catch(error){
+   alert("Logout failed: "+error.message);
+  }finally{
+   button.disabled=false;
+   button.textContent="Sign Out";
+  }
  });
 
  onAuthStateChanged(auth,async user=>{
+  const generation=++authGeneration;
+
   if(!user){
-   [stopSessionListener,stopTicketListener,stopUserListener,stopCollectionListener,stopReceiptListener]
-    .forEach(stop=>{if(stop)stop();});
-   stopSessionListener=stopTicketListener=stopUserListener=stopCollectionListener=stopReceiptListener=null;
-   allTickets=[];
-   allCashiers=[];
-   collectionBalances={};
-   allReceipts=[];
-   currentUser=null;
-   verifiedAdminUid=null;
-   showLogin();
+   clearAdminData();
+
+   const message=pendingAuthMessage;
+   pendingAuthMessage="";
+
+   showLogin(message);
    return;
   }
 
+  // Keep an already verified session active.
+  if(currentUser?.uid===user.uid&&verifiedAdminUid===user.uid){
+   return;
+  }
+
+  // Clear previous listeners before checking a new account.
+  clearAdminData();
+
+  loginScreen.classList.remove("hidden");
+  dashboard.classList.add("hidden");
+  loginMessage.textContent="Verifying Admin account...";
+
   try{
-   await verifyAdmin(user);
+   await verifyAdmin(user,generation);
   }catch(error){
-   currentUser=null;
-   verifiedAdminUid=null;
-   showLogin("ERROR: "+error.message);
+   if(generation!==authGeneration)return;
+   if(auth.currentUser?.uid!==user.uid)return;
+
+   console.error("Admin verification failed:",error);
+
+   pendingAuthMessage="Admin verification failed: "+error.message;
+
+   await signOut(auth);
   }
  });
 
